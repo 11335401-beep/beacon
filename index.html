@@ -346,6 +346,7 @@
 </head>
 <body>
   <div class="app">
+    <!-- 頂部燈塔品牌列 -->
     <div class="card hero">
       <div>
         <div class="hero-title">🗼 beacon 安心回家</div>
@@ -354,6 +355,7 @@
       <span class="badge" id="gpsBadge">定位：未開啟</span>
     </div>
 
+    <!-- 功能分頁列 -->
     <div class="nav-tabs" role="tablist">
       <button type="button" class="tab-btn active" data-tab="mapTab">🗺️ 定位與地圖</button>
       <button type="button" class="tab-btn" data-tab="callTab">📞 假通話</button>
@@ -361,6 +363,7 @@
       <button type="button" class="tab-btn" data-tab="prefTab">⚙️ 設定</button>
     </div>
 
+    <!-- 全域按鈕即時回饋列 -->
     <div class="feedback-bar" id="feedbackBar">系統已就緒：點擊任一按鈕皆會提供即時狀態回饋。</div>
 
     <!-- 1. 定位與地圖 -->
@@ -377,8 +380,8 @@
       </div>
 
       <div class="status-panel">
-        <div id="gpsStatusDesc">目前尚未啟動真實定位，初始定位顯示台北市立松山高級中學；您也可使用下方模擬移動測試同步效果。</div>
-        <div class="coord-line" id="coordDisplay">座標：25.049956, 121.564457（台北市立松山高級中學）</div>
+        <div id="gpsStatusDesc">目前尚未啟動真實定位，顯示台北市立松山高級中學初始座標；您也可使用下方模擬移動測試同步效果。</div>
+        <div class="coord-line" id="coordDisplay">座標：25.043611, 121.565556（台北市立松山高級中學・預設）</div>
       </div>
 
       <div class="minimap-wrap">
@@ -545,18 +548,16 @@
 
   <script>
     (function () {
-      const SONGSHAN_SCHOOL = {
-        lat: 25.049956,
-        lng: 121.564457,
+      // 初始定位設定在台北市立松山高級中學（25.043611°N, 121.565556°E）
+      let currentPos = {
+        lat: 25.043611,
+        lng: 121.565556,
         accuracy: 25,
-        source: '台北市立松山高級中學'
+        source: '台北市立松山高級中學・預設'
       };
-
-      let currentPos = { ...SONGSHAN_SCHOOL };
       let trail = [[currentPos.lat, currentPos.lng]];
       let watchId = null;
-      let isTrackingSession = false;
-      let hasReceivedFix = false;
+      let locationEnabled = false;
       let autoMoveTimer = null;
 
       let callActive = false;
@@ -589,11 +590,11 @@
       };
 
       const safePlaces = [
-        { name: '7-ELEVEN 忠信門市', kind: '24H 超商', lat: 25.0494, lng: 121.5632 },
-        { name: '全家 FamilyMart 松山基隆店', kind: '24H 超商', lat: 25.0512, lng: 121.5656 },
-        { name: '7-ELEVEN 永吉松德門市', kind: '24H 超商', lat: 25.0468, lng: 121.5659 },
-        { name: '信義分局五分埔派出所', kind: '派出所', lat: 25.0488, lng: 121.5678 },
-        { name: '捷運永春站 5 號出口', kind: '捷運站', lat: 25.0408, lng: 121.5762 }
+        { name: '7-ELEVEN 松山高中門市', kind: '24H 超商', lat: 25.0439, lng: 121.5646 },
+        { name: '全家 FamilyMart 八德光復店', kind: '24H 超商', lat: 25.0462, lng: 121.5572 },
+        { name: '7-ELEVEN 市民健康門市', kind: '24H 超商', lat: 25.0468, lng: 121.5668 },
+        { name: '松山分局三民派出所', kind: '派出所', lat: 25.0504, lng: 121.5648 },
+        { name: '捷運南京三民站 2 號出口', kind: '捷運站', lat: 25.0515, lng: 121.5654 }
       ];
 
       const els = {
@@ -649,10 +650,6 @@
 
       function nowTimeStr() {
         return new Date().toLocaleTimeString('zh-Hant', { hour12: false });
-      }
-
-      function isHttpsSecureContext() {
-        return Boolean(window.isSecureContext);
       }
 
       function updateEmergencyLinks() {
@@ -767,32 +764,35 @@
           .join('');
       }
 
-      function clearWatchHandle() {
-        if (watchId !== null && navigator.geolocation && typeof navigator.geolocation.clearWatch === 'function') {
+      // --- 即時定位核心邏輯（單一 watchPosition，收到第一筆有效位置才顯示「即時追蹤中」） ---
+      function isSecureOriginForGeo() {
+        if (window.isSecureContext) return true;
+        const host = window.location && window.location.hostname;
+        return (
+          (window.location && window.location.protocol === 'https:') ||
+          host === 'localhost' ||
+          host === '127.0.0.1'
+        );
+      }
+
+      function setButtonStopTrackingState() {
+        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+        els.btnToggleLocation.className = 'btn-danger';
+      }
+
+      function setButtonStartTrackingState() {
+        els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
+        els.btnToggleLocation.className = 'btn-primary';
+      }
+
+      function clearWatchOnly() {
+        if (watchId !== null && navigator.geolocation) {
           navigator.geolocation.clearWatch(watchId);
           watchId = null;
         }
       }
 
-      function restoreStoppedButton(badgeText) {
-        isTrackingSession = false;
-        hasReceivedFix = false;
-        els.gpsBadge.textContent = badgeText || '定位：未開啟';
-        els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
-        els.btnToggleLocation.className = 'btn-primary';
-      }
-
-      function setActiveTrackingButton() {
-        els.gpsBadge.textContent = '定位：即時追蹤中';
-        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
-        els.btnToggleLocation.className = 'btn-danger';
-      }
-
-      function applyWatchPosition(pos) {
-        const firstFix = !hasReceivedFix;
-        hasReceivedFix = true;
-        isTrackingSession = true;
-
+      function applyGeoPosition(pos) {
         currentPos = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
@@ -800,78 +800,80 @@
           source: `GPS 即時定位（精準度約 ${Math.round(pos.coords.accuracy || 20)}m）`
         };
         trail.push([currentPos.lat, currentPos.lng]);
-        setActiveTrackingButton();
-        els.gpsStatusDesc.textContent = '已收到即時位置並持續追蹤中，附近安全點與地圖已同步更新。';
+        locationEnabled = true;
+        els.gpsBadge.textContent = '定位：即時追蹤中';
+        setButtonStopTrackingState();
+        els.gpsStatusDesc.textContent = '已收到即時定位並持續追蹤中，附近安全點與地圖已同步更新。';
         syncAllLocationUI();
-
-        if (firstFix) {
-          showFeedback('已收到第一筆有效位置，進入即時追蹤中。');
-        }
       }
 
       function handleWatchError(err) {
-        const code = err && typeof err.code === 'number' ? err.code : 2;
-        const secureNote = isHttpsSecureContext() ? '' : '（目前非 HTTPS 安全連線，瀏覽器可能限制定位功能）';
+        const code = err && typeof err.code === 'number' ? err.code : 0;
+        const httpsNote = isSecureOriginForGeo()
+          ? ''
+          : '（目前非 HTTPS 安全連線，部分瀏覽器會限制定位）';
 
         if (code === 1) {
-          clearWatchHandle();
-          restoreStoppedButton('定位：權限被拒絕');
-          els.gpsStatusDesc.textContent = `定位權限被拒絕${secureNote}。已停止追蹤，目前顯示台北市立松山高級中學初始定位。`;
-          showFeedback(`定位權限被拒絕${secureNote}。`);
+          locationEnabled = false;
+          clearWatchOnly();
+          setButtonStartTrackingState();
+          els.gpsBadge.textContent = '定位：定位權限被拒絕';
+          els.gpsStatusDesc.textContent = `定位權限被拒絕${httpsNote}。已停止追蹤，目前維持松山高中初始座標。`;
+          showFeedback('定位權限被拒絕');
+          return;
+        }
+
+        if (code === 2) {
+          setButtonStopTrackingState();
+          els.gpsBadge.textContent = '定位：目前無法取得位置';
+          els.gpsStatusDesc.textContent = `目前無法取得位置${httpsNote}，已保留持續追蹤，請確認 GPS 訊號。`;
+          showFeedback('目前無法取得位置');
           return;
         }
 
         if (code === 3) {
-          if (isTrackingSession) {
-            els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
-            els.btnToggleLocation.className = 'btn-danger';
-            if (!hasReceivedFix) {
-              els.gpsBadge.textContent = '定位：取得位置逾時';
-            }
-          }
-          els.gpsStatusDesc.textContent = `取得位置逾時（已等待 30 秒）${secureNote}。仍保留追蹤監聽，可繼續等待或使用模擬移動測試。`;
-          showFeedback(`取得位置逾時${secureNote}。`);
+          setButtonStopTrackingState();
+          els.gpsBadge.textContent = '定位：取得位置逾時';
+          els.gpsStatusDesc.textContent = `取得位置逾時（30 秒）${httpsNote}，已保留持續追蹤並持續等待定位回傳。`;
+          showFeedback('取得位置逾時');
           return;
         }
 
-        // code === 2 (POSITION_UNAVAILABLE) 或其他非權限拒絕錯誤
-        if (isTrackingSession) {
-          els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
-          els.btnToggleLocation.className = 'btn-danger';
-          if (!hasReceivedFix) {
-            els.gpsBadge.textContent = '定位：目前無法取得位置';
-          }
-        }
-        els.gpsStatusDesc.textContent = `目前無法取得位置${secureNote}。仍保留追蹤監聽，待訊號恢復後將自動更新。`;
-        showFeedback(`目前無法取得位置${secureNote}。`);
+        els.gpsBadge.textContent = '定位：目前無法取得位置';
+        els.gpsStatusDesc.textContent = `目前無法取得位置${httpsNote}。`;
+        showFeedback('目前無法取得位置');
       }
 
-      function startLocationWatch() {
-        const secureOk = isHttpsSecureContext();
-        if (!('geolocation' in navigator) || typeof navigator.geolocation.watchPosition !== 'function') {
-          clearWatchHandle();
-          restoreStoppedButton('定位：不支援');
-          els.gpsStatusDesc.textContent = secureOk
-            ? '此瀏覽器不支援定位追蹤，目前顯示台北市立松山高級中學初始定位。'
-            : '目前非 HTTPS 安全連線且瀏覽器不支援定位追蹤，目前顯示台北市立松山高級中學初始定位。';
-          showFeedback('瀏覽器不支援定位追蹤，已顯示松山高中初始定位。');
+      function startLocationTracking() {
+        const isHttps = isSecureOriginForGeo();
+        if (!('geolocation' in navigator)) {
+          locationEnabled = false;
+          setButtonStartTrackingState();
+          els.gpsBadge.textContent = '定位：目前無法取得位置';
+          els.gpsStatusDesc.textContent = '此瀏覽器不支援定位功能，目前維持松山高中初始座標。';
+          showFeedback('目前無法取得位置');
           return;
         }
 
-        clearWatchHandle();
-        isTrackingSession = true;
-        hasReceivedFix = false;
-        els.gpsBadge.textContent = '定位：等待定位中';
-        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
-        els.btnToggleLocation.className = 'btn-danger';
-        els.gpsStatusDesc.textContent = secureOk
-          ? '已啟動持續定位追蹤（逾時上限 30 秒），等待第一筆有效位置回傳中...'
-          : '警告：目前非 HTTPS 安全連線，瀏覽器可能封鎖或無法取得定位；已啟動定位追蹤（逾時 30 秒）...';
-        showFeedback(secureOk ? '已啟動定位追蹤，等待第一筆有效位置...' : '非 HTTPS 安全連線，已嘗試啟動定位追蹤...');
+        if (!isHttps) {
+          els.gpsStatusDesc.textContent =
+            '提示：目前頁面不在 HTTPS 安全連線下，瀏覽器可能會封鎖或拒絕定位權限。';
+          showFeedback('目前不在 HTTPS 安全連線下，正在嘗試啟動定位...');
+        } else {
+          els.gpsStatusDesc.textContent =
+            '已啟動持續定位追蹤，等待第一筆有效位置回傳後將顯示「即時追蹤中」...';
+          showFeedback('已啟動 watchPosition 定位追蹤...');
+        }
 
+        if (els.gpsBadge.textContent === '定位：即時追蹤中') {
+          els.gpsBadge.textContent = '定位：等待位置中';
+        }
+
+        clearWatchOnly();
+        locationEnabled = true;
         watchId = navigator.geolocation.watchPosition(
-          applyWatchPosition,
-          handleWatchError,
+          pos => applyGeoPosition(pos),
+          err => handleWatchError(err),
           {
             enableHighAccuracy: true,
             timeout: 30000,
@@ -880,18 +882,27 @@
         );
       }
 
-      function stopLocationWatch() {
-        clearWatchHandle();
-        restoreStoppedButton('定位：已關閉');
-        els.gpsStatusDesc.textContent = '已停止即時定位追蹤，目前保留最後座標與模擬測試功能。';
-        showFeedback('已停止定位追蹤。');
+      function stopLocationTracking() {
+        locationEnabled = false;
+        clearWatchOnly();
+        setButtonStartTrackingState();
+        els.gpsBadge.textContent = '定位：已關閉';
+        els.gpsStatusDesc.textContent = '已停止定位追蹤並清除監聽。';
+        showFeedback('已停止定位追蹤');
       }
 
       els.btnToggleLocation.addEventListener('click', () => {
-        if (isTrackingSession || watchId !== null) {
-          stopLocationWatch();
+        if (watchId !== null || locationEnabled) {
+          stopLocationTracking();
         } else {
-          startLocationWatch();
+          startLocationTracking();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && locationEnabled) {
+          startLocationTracking();
+          showFeedback('已回到頁面，重新同步定位追蹤...');
         }
       });
 
@@ -1212,7 +1223,8 @@
       });
 
       els.btnSavePref.addEventListener('click', () => {
-        prefs.contactName = (els.contactNameInput.value || '').trim() || '緊急聯絡人';
+        const nameVal = (els.contactNameInput.value || '').trim() || '緊急聯絡人';
+        prefs.contactName = nameVal;
         prefs.contactPhone = (els.contactPhoneInput.value || '').trim();
         prefs.ttsEnabled = els.ttsEnabledSelect.value === 'on';
         updateEmergencyLinks();
