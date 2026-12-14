@@ -220,6 +220,126 @@
       display: block;
     }
 
+    /* 一般來電全螢幕彈出畫面（接通鍵 / 掛掉鍵） */
+    .incoming-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .incoming-phone-card {
+      width: 100%;
+      max-width: 400px;
+      min-height: 520px;
+      border-radius: 32px;
+      padding: 26px 22px 32px;
+      background: linear-gradient(180deg, #1E293B 0%, #090D16 100%);
+      color: #FFFFFF;
+      border: 2px solid #334155;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .incoming-top-meta {
+      font-size: 12.5px;
+      color: #94A3B8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .incoming-avatar-pulse {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      margin: 18px auto 14px;
+      background: linear-gradient(135deg, #38BDF8, #6495B3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      animation: ringPulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      70% { box-shadow: 0 0 0 20px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .incoming-caller-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .incoming-sub-label {
+      font-size: 14px;
+      color: #38BDF8;
+      font-weight: 700;
+    }
+
+    .incoming-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .incoming-action-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+
+    .btn-circle-decline {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-circle-answer {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #22C55E;
+      color: #FFFFFF;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.45);
+    }
+
+    .schedule-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E40AF;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     /* 擬真手機通話介面 */
     .phone-screen {
       margin-top: 12px;
@@ -355,6 +475,7 @@
 
     input[type="text"],
     input[type="tel"],
+    input[type="number"],
     input[type="range"],
     select {
       width: 100%;
@@ -364,6 +485,18 @@
       font-size: 13.5px;
       background: #FFFFFF;
       color: #0F172A;
+    }
+
+    .delay-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .delay-preset-btn {
+      padding: 8px 10px;
+      font-size: 12px;
+      white-space: nowrap;
     }
 
     .camera-box {
@@ -420,6 +553,32 @@
   </style>
 </head>
 <body>
+  <!-- 一般來電全螢幕彈出畫面（按確認模擬電話後跳出，按接通鍵才進入 AI 假通話畫面） -->
+  <div class="incoming-overlay hidden" id="incomingCallOverlay" role="dialog" aria-modal="true" aria-label="模擬來電畫面">
+    <div class="incoming-phone-card">
+      <div>
+        <div class="incoming-top-meta">
+          <span>📶 5G・行動網路</span>
+          <span>語音來電</span>
+        </div>
+        <div class="incoming-avatar-pulse" id="incomingAvatar">👩</div>
+        <div class="incoming-caller-title" id="incomingCallerName">家人（媽媽）</div>
+        <div class="incoming-sub-label" id="incomingSubText">來電中⋯請選擇接通或掛掉</div>
+      </div>
+
+      <div class="incoming-actions">
+        <div class="incoming-action-col">
+          <button type="button" class="btn-circle-decline" id="btnDeclineIncoming" aria-label="掛掉電話">📵</button>
+          <span>掛掉</span>
+        </div>
+        <div class="incoming-action-col">
+          <button type="button" class="btn-circle-answer" id="btnAnswerIncoming" aria-label="接通電話">📞</button>
+          <span>接通</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="app">
     <!-- 頂部燈塔品牌列 -->
     <div class="card hero">
@@ -505,7 +664,7 @@
         <span>AI 擬真假通話陪伴</span>
         <span style="font-size: 12px; color: var(--beacon-blue-dark);" id="callStateLabel">待機中</span>
       </div>
-      <p class="hint">模擬接聽親友或家人來電，可隨時增加 5 秒停頓間隔，時間一到或點擊「下一句對話」即自動接續下一句。</p>
+      <p class="hint">設定幾秒後開始假通話並確認後，會先跳出一般來電畫面（接通／掛掉），按「接通」後才進入 AI 通話畫面，且等 AI 講完才開始倒數間隔時間。</p>
 
       <div class="field-grid">
         <label class="field-label">
@@ -518,7 +677,18 @@
         </label>
 
         <label class="field-label">
-          預設對話間隔時間：<span id="bufferSecLabel">4</span> 秒
+          設定幾秒後開始假通話（0 秒為立即來電）
+          <div class="delay-input-row">
+            <input type="number" id="callDelayInput" min="0" max="300" step="1" value="0" />
+            <button type="button" class="btn-soft delay-preset-btn" data-delay="0">立即</button>
+            <button type="button" class="btn-soft delay-preset-btn" data-delay="5">5秒</button>
+            <button type="button" class="btn-soft delay-preset-btn" data-delay="10">10秒</button>
+            <button type="button" class="btn-soft delay-preset-btn" data-delay="30">30秒</button>
+          </div>
+        </label>
+
+        <label class="field-label">
+          預設對話間隔時間（AI 講完後才開始倒數）：<span id="bufferSecLabel">4</span> 秒
           <input type="range" id="bufferRange" min="2" max="10" step="1" value="4" />
         </label>
 
@@ -534,20 +704,25 @@
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn-primary" id="btnStartFakeCall">📲 開始擬真通話</button>
+        <button type="button" class="btn-primary" id="btnStartFakeCall">📲 確認開始模擬電話</button>
       </div>
 
-      <!-- 擬真手機通話畫面 -->
-      <div class="phone-screen" id="fakePhoneScreen">
+      <div class="schedule-banner hidden" id="scheduleBanner">
+        <span id="scheduleCountdownText">將於 5 秒後跳出模擬來電畫面...</span>
+        <button type="button" class="btn-danger" id="btnCancelScheduledCall" style="padding:6px 10px;font-size:12px;">取消倒數</button>
+      </div>
+
+      <!-- AI 假通話畫面（按接通鍵後進入） -->
+      <div class="phone-screen hidden" id="fakePhoneScreen">
         <div class="phone-topbar">
           <span>📶 5G・HD 語音通話</span>
-          <span id="callMeta">待機中</span>
+          <span id="callMeta">通話中</span>
         </div>
 
         <div class="caller-profile">
           <div class="caller-avatar" id="callerAvatar">👩</div>
           <div class="caller-name" id="callerDisplayName">家人（媽媽）</div>
-          <div class="call-timer-status" id="callDurationDisplay">尚未接通・點擊上方開始通話</div>
+          <div class="call-timer-status" id="callDurationDisplay">通話中・00:00</div>
         </div>
 
         <div class="phone-keypad-icons">
@@ -556,9 +731,9 @@
           <button type="button" class="phone-mini-toggle" id="btnQuickReply">📍 報平安位置</button>
         </div>
 
-        <div class="call-bubble" id="callDialogue">按下「開始擬真通話」後，將進入手機通話畫面並自動依序播放對話；過程中可隨時按「+5 秒間隔時間」延長停頓。</div>
+        <div class="call-bubble" id="callDialogue">準備播放對話...</div>
         <div>
-          <span class="call-countdown-pill" id="callCountdown">下一句倒數：--</span>
+          <span class="call-countdown-pill" id="callCountdown">等待對方講完後開始倒數...</span>
         </div>
 
         <div class="phone-controls">
@@ -664,10 +839,18 @@
 
       // 假通話狀態
       let callActive = false;
+      let isIncomingRinging = false;
       let callSeconds = 0;
       let callDurationTimer = null;
+      let preCallTimer = null;
       let bufferTimer = null;
+      let speakFallbackTimer = null;
+      let ringtoneTimer = null;
+      let audioCtx = null;
       let remainingBuffer = 0;
+      let pendingExtraSeconds = 0;
+      let isAiSpeaking = false;
+      let speechSessionId = 0;
       let currentDialogueIndex = 0;
       let customAudioUrl = null;
       let customAudioPlayer = null;
@@ -731,7 +914,18 @@
         btnCopyLocation: document.getElementById('btnCopyLocation'),
         roadGroup: document.getElementById('roadGroup'),
         trailLine: document.getElementById('trailLine'),
+        incomingCallOverlay: document.getElementById('incomingCallOverlay'),
+        incomingAvatar: document.getElementById('incomingAvatar'),
+        incomingCallerName: document.getElementById('incomingCallerName'),
+        incomingSubText: document.getElementById('incomingSubText'),
+        btnAnswerIncoming: document.getElementById('btnAnswerIncoming'),
+        btnDeclineIncoming: document.getElementById('btnDeclineIncoming'),
+        fakePhoneScreen: document.getElementById('fakePhoneScreen'),
         callerRole: document.getElementById('callerRole'),
+        callDelayInput: document.getElementById('callDelayInput'),
+        scheduleBanner: document.getElementById('scheduleBanner'),
+        scheduleCountdownText: document.getElementById('scheduleCountdownText'),
+        btnCancelScheduledCall: document.getElementById('btnCancelScheduledCall'),
         callerAvatar: document.getElementById('callerAvatar'),
         callerDisplayName: document.getElementById('callerDisplayName'),
         callDurationDisplay: document.getElementById('callDurationDisplay'),
@@ -802,19 +996,26 @@
         els.sosTargetSummary.textContent = `${prefs.contactName}（撥號目標：${dialNum}）`;
       }
 
+      function switchToTab(targetId, silent) {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          if (b.getAttribute('data-tab') === targetId) b.classList.add('active');
+          else b.classList.remove('active');
+        });
+        ['mapTab', 'callTab', 'sosTab', 'prefTab'].forEach(secId => {
+          const sec = document.getElementById(secId);
+          if (secId === targetId) sec.classList.remove('hidden');
+          else sec.classList.add('hidden');
+        });
+        if (!silent) {
+          const activeBtn = document.querySelector(`.tab-btn[data-tab="${targetId}"]`);
+          if (activeBtn) showFeedback(`已切換至「${activeBtn.textContent.trim()}」。`);
+        }
+      }
+
       // 分頁切換
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-tab');
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-
-          ['mapTab', 'callTab', 'sosTab', 'prefTab'].forEach(secId => {
-            const sec = document.getElementById(secId);
-            if (secId === targetId) sec.classList.remove('hidden');
-            else sec.classList.add('hidden');
-          });
-          showFeedback(`已切換至「${btn.textContent.trim()}」。`);
+          switchToTab(btn.getAttribute('data-tab'), false);
         });
       });
 
@@ -1043,15 +1244,21 @@
         return callScripts[els.callerRole.value] || callScripts['家人（媽媽）'];
       }
 
+      function getCallerAvatarEmoji() {
+        if (els.callerRole.value.includes('媽媽')) return '👩';
+        if (els.callerRole.value.includes('室友')) return '🧑';
+        return '💬';
+      }
+
       function populateDialogueOptions() {
         const lines = getActiveScriptList();
         els.nextDialogueSelect.innerHTML = lines
           .map((line, idx) => `<option value="${idx}">第 ${idx + 1} 句：${line.slice(0, 26)}...</option>`)
           .join('');
         els.callerDisplayName.textContent = els.callerRole.value;
-        els.callerAvatar.textContent =
-          els.callerRole.value.includes('媽媽') ? '👩' :
-          els.callerRole.value.includes('室友') ? '🧑' : '💬';
+        els.callerAvatar.textContent = getCallerAvatarEmoji();
+        els.incomingCallerName.textContent = els.callerRole.value;
+        els.incomingAvatar.textContent = getCallerAvatarEmoji();
       }
 
       els.callerRole.addEventListener('change', () => {
@@ -1060,9 +1267,24 @@
         showFeedback(`已切換來電角色為「${els.callerRole.value}」。`);
       });
 
+      // 快速設定幾秒後開始假通話按鈕
+      document.querySelectorAll('.delay-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = Number(btn.getAttribute('data-delay') || 0);
+          els.callDelayInput.value = String(sec);
+          showFeedback(sec === 0 ? '已設定為立即開始假通話。' : `已設定為 ${sec} 秒後開始假通話。`);
+        });
+      });
+
+      els.callDelayInput.addEventListener('change', () => {
+        const val = Math.max(0, Math.min(300, Math.floor(Number(els.callDelayInput.value) || 0)));
+        els.callDelayInput.value = String(val);
+        showFeedback(val === 0 ? '已設定為立即開始假通話。' : `已設定為 ${val} 秒後開始假通話。`);
+      });
+
       els.bufferRange.addEventListener('input', () => {
         els.bufferSecLabel.textContent = els.bufferRange.value;
-        showFeedback(`已將預設對話間隔時間調整為 ${els.bufferRange.value} 秒。`);
+        showFeedback(`已將預設對話間隔時間調整為 ${els.bufferRange.value} 秒（對方講完後開始倒數）。`);
       });
 
       els.customAudioInput.addEventListener('change', e => {
@@ -1074,19 +1296,104 @@
         showFeedback(`已載入自訂音檔：${file.name}`);
       });
 
-      function speakLine(text) {
-        if (customAudioPlayer) {
-          customAudioPlayer.currentTime = 0;
-          customAudioPlayer.play().catch(() => {});
+      // 輕柔來電鈴聲（Web Audio API，安全降級不報錯）
+      function startRingtone() {
+        stopRingtone();
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+          const playRingBurst = () => {
+            if (!isIncomingRinging || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc1.type = 'sine';
+            osc2.type = 'sine';
+            osc1.frequency.setValueAtTime(440, now);
+            osc2.frequency.setValueAtTime(480, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.05, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.9);
+            osc2.stop(now + 0.9);
+          };
+
+          playRingBurst();
+          ringtoneTimer = setInterval(playRingBurst, 2200);
+        } catch (_) {}
+      }
+
+      function stopRingtone() {
+        if (ringtoneTimer) {
+          clearInterval(ringtoneTimer);
+          ringtoneTimer = null;
         }
-        if (prefs.ttsEnabled && 'speechSynthesis' in window) {
+      }
+
+      function clearPreCallTimer() {
+        if (preCallTimer) {
+          clearInterval(preCallTimer);
+          preCallTimer = null;
+        }
+        els.scheduleBanner.classList.add('hidden');
+      }
+
+      function clearSpeakingAndCountdownTimers() {
+        speechSessionId += 1;
+        isAiSpeaking = false;
+        if (bufferTimer) {
+          clearInterval(bufferTimer);
+          bufferTimer = null;
+        }
+        if (speakFallbackTimer) {
+          clearTimeout(speakFallbackTimer);
+          speakFallbackTimer = null;
+        }
+        if (customAudioPlayer) {
           try {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = 'zh-TW';
-            window.speechSynthesis.speak(utter);
+            customAudioPlayer.pause();
+            customAudioPlayer.currentTime = 0;
           } catch (_) {}
         }
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (_) {}
+        }
+      }
+
+      // 跳出一般來電畫面（等待按「接通」或「掛掉」）
+      function showIncomingCallScreen() {
+        clearPreCallTimer();
+        clearSpeakingAndCountdownTimers();
+        if (callDurationTimer) {
+          clearInterval(callDurationTimer);
+          callDurationTimer = null;
+        }
+        callActive = false;
+        isIncomingRinging = true;
+
+        els.fakePhoneScreen.classList.add('hidden');
+        els.incomingCallerName.textContent = els.callerRole.value;
+        els.incomingAvatar.textContent = getCallerAvatarEmoji();
+        els.incomingSubText.textContent = `來電中⋯（聯絡人：${prefs.contactName}）`;
+        els.callStateLabel.textContent = '來電響鈴中';
+        els.incomingCallOverlay.classList.remove('hidden');
+
+        if (navigator.vibrate) {
+          try { navigator.vibrate([300, 200, 300]); } catch (_) {}
+        }
+        startRingtone();
+        showFeedback(`模擬來電響鈴中：請按「接通」進入 AI 假通話畫面，或按「掛掉」。`);
       }
 
       function formatCallDuration(sec) {
@@ -1098,7 +1405,7 @@
       function startCallDurationTicker() {
         if (callDurationTimer) clearInterval(callDurationTimer);
         callSeconds = 0;
-        els.callDurationDisplay.textContent = `通話中・00:00`;
+        els.callDurationDisplay.textContent = '通話中・00:00';
         callDurationTimer = setInterval(() => {
           if (!callActive) return;
           callSeconds += 1;
@@ -1106,9 +1413,16 @@
         }, 1000);
       }
 
-      function startIntervalCountdown() {
+      // 等 AI 講完後，才開始倒數間隔時間
+      function startIntervalCountdownAfterSpeech() {
+        if (!callActive) return;
         if (bufferTimer) clearInterval(bufferTimer);
-        els.callCountdown.textContent = `下一句倒數：${remainingBuffer} 秒`;
+
+        const baseInterval = Number(els.bufferRange.value || 4);
+        remainingBuffer = baseInterval + pendingExtraSeconds;
+        pendingExtraSeconds = 0;
+
+        els.callCountdown.textContent = `講完後間隔倒數：${remainingBuffer} 秒`;
 
         bufferTimer = setInterval(() => {
           if (!callActive) {
@@ -1125,35 +1439,144 @@
             const nextIdx = (currentDialogueIndex + 1) % lines.length;
             playDialogueAtIndex(nextIdx, true);
           } else {
-            els.callCountdown.textContent = `下一句倒數：${remainingBuffer} 秒`;
+            els.callCountdown.textContent = `講完後間隔倒數：${remainingBuffer} 秒`;
           }
         }, 1000);
       }
 
+      // 朗讀台詞並監聽講完事件，講完才啟動間隔倒數
+      function speakLineAndThenCountdown(text, sessionId) {
+        isAiSpeaking = true;
+        pendingExtraSeconds = 0;
+        els.callCountdown.textContent = '對方說話中（講完後開始倒數）...';
+
+        let completed = false;
+        const onSpeechFinished = () => {
+          if (completed) return;
+          completed = true;
+          if (speakFallbackTimer) {
+            clearTimeout(speakFallbackTimer);
+            speakFallbackTimer = null;
+          }
+          if (!callActive || sessionId !== speechSessionId) return;
+          isAiSpeaking = false;
+          startIntervalCountdownAfterSpeech();
+        };
+
+        // 1. 若有自訂音檔，優先等音檔播放完畢
+        if (customAudioPlayer) {
+          customAudioPlayer.onended = onSpeechFinished;
+          customAudioPlayer.onerror = onSpeechFinished;
+          customAudioPlayer.currentTime = 0;
+          customAudioPlayer.play().catch(() => {
+            onSpeechFinished();
+          });
+          return;
+        }
+
+        // 2. 若開啟語音合成播報（SpeechSynthesis）
+        if (prefs.ttsEnabled && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'zh-TW';
+            utter.onend = onSpeechFinished;
+            utter.onerror = onSpeechFinished;
+            window.speechSynthesis.speak(utter);
+
+            // 保底計時：避免部分瀏覽器未觸發 onend 導致永久卡住
+            const maxSpeakMs = Math.max(2500, text.length * 320 + 1800);
+            speakFallbackTimer = setTimeout(onSpeechFinished, maxSpeakMs);
+            return;
+          } catch (_) {}
+        }
+
+        // 3. 若關閉語音播報，依字數模擬對方講話時間後再開始倒數
+        const simulatedSpeakMs = Math.max(1800, text.length * 180);
+        speakFallbackTimer = setTimeout(onSpeechFinished, simulatedSpeakMs);
+      }
+
       function playDialogueAtIndex(index, isAutoAdvance) {
+        clearSpeakingAndCountdownTimers();
+        const mySession = speechSessionId;
+
         const lines = getActiveScriptList();
         currentDialogueIndex = ((index % lines.length) + lines.length) % lines.length;
         els.nextDialogueSelect.value = String(currentDialogueIndex);
 
         const lineText = lines[currentDialogueIndex];
         els.callDialogue.textContent = `（第 ${currentDialogueIndex + 1}/${lines.length} 句）${lineText}`;
-        speakLine(lineText);
-
-        remainingBuffer = Number(els.bufferRange.value || 4);
-        startIntervalCountdown();
 
         if (isAutoAdvance) {
-          showFeedback(`間隔時間已到，自動播放第 ${currentDialogueIndex + 1} 句對話。`);
+          showFeedback(`間隔時間已到，自動進入第 ${currentDialogueIndex + 1} 句對話。`);
         }
+
+        speakLineAndThenCountdown(lineText, mySession);
       }
 
+      // 確認開始模擬電話（支援設定幾秒後開始假通話）
       els.btnStartFakeCall.addEventListener('click', () => {
+        clearPreCallTimer();
+        const delaySec = Math.max(0, Math.min(300, Math.floor(Number(els.callDelayInput.value) || 0)));
+        els.callDelayInput.value = String(delaySec);
+
+        if (delaySec === 0) {
+          showIncomingCallScreen();
+          return;
+        }
+
+        let rem = delaySec;
+        els.callStateLabel.textContent = `預約倒數 ${rem}s`;
+        els.scheduleCountdownText.textContent = `將於 ${rem} 秒後跳出模擬來電畫面...`;
+        els.scheduleBanner.classList.remove('hidden');
+        showFeedback(`已設定 ${delaySec} 秒後開始假通話，倒數計時中...`);
+
+        preCallTimer = setInterval(() => {
+          rem -= 1;
+          if (rem <= 0) {
+            clearPreCallTimer();
+            showIncomingCallScreen();
+          } else {
+            els.callStateLabel.textContent = `預約倒數 ${rem}s`;
+            els.scheduleCountdownText.textContent = `將於 ${rem} 秒後跳出模擬來電畫面...`;
+          }
+        }, 1000);
+      });
+
+      // 取消預約倒數
+      els.btnCancelScheduledCall.addEventListener('click', () => {
+        clearPreCallTimer();
+        els.callStateLabel.textContent = '待機中';
+        showFeedback('已取消預約假通話倒數。');
+      });
+
+      // 一般來電畫面：按「接通鍵」才進入 AI 假通話畫面
+      els.btnAnswerIncoming.addEventListener('click', () => {
+        stopRingtone();
+        isIncomingRinging = false;
+        els.incomingCallOverlay.classList.add('hidden');
+
+        switchToTab('callTab', true);
         callActive = true;
         els.callStateLabel.textContent = '通話中';
         els.callMeta.textContent = `已接通（聯絡人：${prefs.contactName}）`;
+        els.callerDisplayName.textContent = els.callerRole.value;
+        els.callerAvatar.textContent = getCallerAvatarEmoji();
+        els.fakePhoneScreen.classList.remove('hidden');
+
         startCallDurationTicker();
         playDialogueAtIndex(0, false);
-        showFeedback(`已接通「${els.callerRole.value}」擬真通話。`);
+        showFeedback(`已接通「${els.callerRole.value}」來電，進入 AI 假通話畫面（講完後開始倒數）。`);
+      });
+
+      // 一般來電畫面：按「掛掉鍵」拒接來電
+      els.btnDeclineIncoming.addEventListener('click', () => {
+        stopRingtone();
+        isIncomingRinging = false;
+        callActive = false;
+        els.incomingCallOverlay.classList.add('hidden');
+        els.callStateLabel.textContent = '已掛斷';
+        showFeedback('已掛掉模擬來電。');
       });
 
       // 增加 5 秒間隔時間按鍵（按一次增加 5 秒停頓時間）
@@ -1163,25 +1586,31 @@
           els.bufferRange.max = '30';
           els.bufferRange.value = String(nextVal);
           els.bufferSecLabel.textContent = String(nextVal);
-          showFeedback(`目前尚未通話，已將預設間隔時間增加 5 秒（變為 ${nextVal} 秒）。`);
+          showFeedback(`已將預設間隔時間增加 5 秒（變為 ${nextVal} 秒）。`);
           return;
         }
-        remainingBuffer += 5;
-        els.callCountdown.textContent = `下一句倒數：${remainingBuffer} 秒（已延長 +5s）`;
-        if (!bufferTimer) {
-          startIntervalCountdown();
+
+        if (isAiSpeaking) {
+          pendingExtraSeconds += 5;
+          const totalAfterSpeech = Number(els.bufferRange.value || 4) + pendingExtraSeconds;
+          els.callCountdown.textContent = `對方說話中（講完後將倒數 ${totalAfterSpeech} 秒）...`;
+          showFeedback(`已為本句講完後的間隔增加 5 秒（講完後將倒數 ${totalAfterSpeech} 秒）。`);
+        } else {
+          remainingBuffer += 5;
+          els.callCountdown.textContent = `講完後間隔倒數：${remainingBuffer} 秒（已延長 +5s）`;
+          if (!bufferTimer) {
+            startIntervalCountdownAfterSpeech();
+          }
+          showFeedback(`已增加 5 秒停頓時間，目前剩餘 ${remainingBuffer} 秒後跳下一句。`);
         }
-        showFeedback(`已增加 5 秒停頓時間，目前剩餘 ${remainingBuffer} 秒後跳下一句。`);
       });
 
-      // 選擇下一句對話按鈕（立即跳下一句或依下拉選單指定句）
+      // 選擇下一句對話按鈕（直接進入下一段對話）
       els.btnNextDialogue.addEventListener('click', () => {
         const lines = getActiveScriptList();
         if (!callActive) {
-          callActive = true;
-          els.callStateLabel.textContent = '通話中';
-          els.callMeta.textContent = `已接通（聯絡人：${prefs.contactName}）`;
-          startCallDurationTicker();
+          showIncomingCallScreen();
+          return;
         }
         const selectedIdx = Number(els.nextDialogueSelect.value);
         const targetIdx =
@@ -1189,29 +1618,27 @@
             ? selectedIdx
             : (currentDialogueIndex + 1) % lines.length;
         playDialogueAtIndex(targetIdx, false);
-        showFeedback(`已切換至第 ${targetIdx + 1} 句對話。`);
+        showFeedback(`已直接進入第 ${targetIdx + 1} 句對話（講完後開始倒數）。`);
       });
 
       els.nextDialogueSelect.addEventListener('change', () => {
         if (!callActive) return;
         const selectedIdx = Number(els.nextDialogueSelect.value);
         playDialogueAtIndex(selectedIdx, false);
-        showFeedback(`已指定播放第 ${selectedIdx + 1} 句對話。`);
+        showFeedback(`已指定播放第 ${selectedIdx + 1} 句對話（講完後開始倒數）。`);
       });
 
       els.btnQuickReply.addEventListener('click', () => {
         if (!callActive) {
-          callActive = true;
-          els.callStateLabel.textContent = '通話中';
-          els.callMeta.textContent = `已接通（聯絡人：${prefs.contactName}）`;
-          startCallDurationTicker();
+          showIncomingCallScreen();
+          return;
         }
+        clearSpeakingAndCountdownTimers();
+        const mySession = speechSessionId;
         const locLine = `收到，我看到妳目前在 ${currentPos.lat.toFixed(4)}, ${currentPos.lng.toFixed(4)} 附近，我繼續陪妳講電話。`;
         els.callDialogue.textContent = `（即時定位報平安）${locLine}`;
-        speakLine(locLine);
-        remainingBuffer = Number(els.bufferRange.value || 4);
-        startIntervalCountdown();
-        showFeedback('已播報目前定位報平安對話。');
+        speakLineAndThenCountdown(locLine, mySession);
+        showFeedback('已播報目前定位報平安對話（講完後開始倒數）。');
       });
 
       els.btnToggleMute.addEventListener('click', () => {
@@ -1224,25 +1651,22 @@
         showFeedback(els.btnToggleSpeaker.classList.contains('active') ? '已切換為擴音模式。' : '已切換為聽筒模式。');
       });
 
-      // 結束通話鍵
+      // AI 假通話畫面中的結束通話鍵
       els.btnEndFakeCall.addEventListener('click', () => {
         callActive = false;
-        if (bufferTimer) {
-          clearInterval(bufferTimer);
-          bufferTimer = null;
-        }
+        isIncomingRinging = false;
+        stopRingtone();
+        clearPreCallTimer();
+        clearSpeakingAndCountdownTimers();
         if (callDurationTimer) {
           clearInterval(callDurationTimer);
           callDurationTimer = null;
         }
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
         els.callStateLabel.textContent = '已結束';
         els.callMeta.textContent = '通話已掛斷';
         els.callDurationDisplay.textContent = `通話結束（總時長 ${formatCallDuration(callSeconds)}）`;
-        els.callCountdown.textContent = '下一句倒數：--';
-        els.callDialogue.textContent = '擬真通話已結束。需要時可隨時點擊「開始擬真通話」重新撥打。';
+        els.callCountdown.textContent = '通話已結束';
+        els.callDialogue.textContent = '擬真通話已結束。需要時可隨時點擊「確認開始模擬電話」重新撥打。';
         showFeedback('已結束擬真通話。');
       });
 
