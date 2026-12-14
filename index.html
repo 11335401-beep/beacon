@@ -3,244 +3,722 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>beacon 安心回家｜夜歸安全守護</title>
+  <title>beacon 安心回家</title>
   <style>
-    :root {
-      --beacon-blue: #6495B3;
-      --beacon-blue-dark: #45718C;
-      --beacon-blue-soft: #EBF3F8;
-      --beacon-yellow: #FFDD00;
-      --beacon-yellow-soft: #FFFBEB;
-      --bg: #F4F8FB;
-      --card: #FFFFFF;
-      --text: #0F172A;
-      --muted: #475569;
-      --border: #DCE7EE;
-      --danger: #DC2626;
-      --success: #15803D;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
     html, body {
       margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: #F4F8FB !important;
-      color: #0F172A !important;
+      padding: 12px;
+      background-color: #F4F8FB;
+      color: #0F172A;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      line-height: 1.5;
     }
-
-    body {
-      padding: 14px 14px 40px;
-    }
-
-    .app {
-      max-width: 600px;
+    .wrap {
+      max-width: 580px;
       margin: 0 auto;
-      display: grid;
-      gap: 12px;
     }
-
-    .card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    .box {
+      background-color: #FFFFFF;
+      border: 1px solid #DCE7EE;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-
-    .hero {
-      background: linear-gradient(135deg, var(--beacon-blue), var(--beacon-blue-dark));
+    .top-banner {
+      background-color: #6495B3;
       color: #FFFFFF;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-    }
-
-    .hero-title {
-      font-size: 20px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
       gap: 8px;
     }
-
-    .hero-sub {
-      font-size: 12.5px;
-      opacity: 0.95;
-      margin-top: 2px;
-    }
-
-    .badge {
-      background: var(--beacon-yellow);
+    .pill {
+      background-color: #FFDD00;
       color: #0F172A;
       font-weight: 800;
       font-size: 12px;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
-
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+    .tabs {
+      display: flex;
       gap: 6px;
-      background: var(--beacon-blue-soft);
-      padding: 6px;
-      border-radius: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
-
-    .tab-btn {
+    .tab {
+      background-color: #EBF3F8;
+      color: #355E78;
       border: 0;
-      background: transparent;
-      color: var(--beacon-blue-dark);
+      border-radius: 10px;
+      padding: 8px 11px;
       font-weight: 700;
       font-size: 13px;
-      padding: 9px 6px;
-      border-radius: 10px;
       cursor: pointer;
     }
-
-    .tab-btn.active {
-      background: var(--beacon-blue);
+    .tab.on {
+      background-color: #6495B3;
       color: #FFFFFF;
     }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0 0 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .msg {
+      background-color: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #78350F;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
     }
-
-    .hint {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .btn-row {
+    .row-btns {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 10px;
     }
-
-    button, a.btn-link {
-      appearance: none;
+    .btn, a.linkbtn {
       border: 0;
-      border-radius: 11px;
-      padding: 10px 13px;
-      font-size: 13.5px;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      display: inline-block;
     }
-
-    button:active, a.btn-link:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--beacon-blue);
-      color: #FFFFFF;
-    }
-
-    .btn-yellow {
-      background: var(--beacon-yellow);
-      color: #0F172A;
-    }
-
-    .btn-soft {
-      background: var(--beacon-blue-soft);
-      color: var(--beacon-blue-dark);
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #FFFFFF;
-    }
-
-    .feedback-bar {
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--beacon-yellow-soft);
-      border: 1px solid #FDE68A;
-      color: #78350F;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .status-panel {
-      margin-top: 10px;
-      padding: 11px 12px;
+    .b-blue { background-color: #6495B3; color: #FFFFFF; }
+    .b-yellow { background-color: #FFDD00; color: #0F172A; }
+    .b-light { background-color: #EBF3F8; color: #355E78; }
+    .b-red { background-color: #DC2626; color: #FFFFFF; }
+    .b-green { background-color: #15803D; color: #FFFFFF; }
+    .panel {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
       border-radius: 12px;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
+      padding: 10px 12px;
+      margin-top: 10px;
       font-size: 13px;
     }
-
-    .coord-line {
-      font-weight: 800;
-      font-size: 14px;
-      margin-top: 4px;
-      color: #0F172A;
-    }
-
-    .minimap-wrap {
-      width: 100%;
-      height: 240px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+    .map-box {
+      background-color: #EBF4F9;
+      border: 1px solid #DCE7EE;
+      border-radius: 12px;
       margin-top: 10px;
-      background: #EBF4F9;
+      overflow: hidden;
     }
-
-    svg.minimap {
+    .map-box svg {
       width: 100%;
-      height: 100%;
+      height: 220px;
       display: block;
     }
-
-    .spot-list {
-      display: grid;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .spot-row {
+    .spot {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
+      gap: 8px;
     }
-
-    .spot-name {
-      font-weight: 800;
-      font-size: 14px;
+    .field {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
     }
+    .field input, .field select {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-size: 13px;
+    }
+    .hide {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box top-banner">
+      <div>
+        <div style="font-size:18px;font-weight:800;">beacon 安心回家</div>
+        <div style="font-size:12px;">即時定位・安全點・假通話・緊急通訊與錄影存證</div>
+      </div>
+      <span class="pill" id="gpsPill">定位：未開啟</span>
+    </div>
 
-    .spot-meta {
-      font-size: 1
+    <div class="tabs">
+      <button type="button" class="tab on" data-page="pageMap">定位與地圖</button>
+      <button type="button" class="tab" data-page="pageCall">假通話</button>
+      <button type="button" class="tab" data-page="pageSos">緊急通訊與錄影</button>
+      <button type="button" class="tab" data-page="pagePref">設定</button>
+    </div>
+
+    <div class="msg" id="msgBar">已載入完成，請點擊任一按鈕測試。</div>
+
+    <!-- 1. 定位與地圖 -->
+    <div class="box" id="pageMap">
+      <div style="font-weight:800;font-size:15px;">即時定位與附近安全點</div>
+      <div class="row-btns">
+        <button type="button" class="btn b-blue" id="btnGpsToggle">開啟定位權限並追蹤</button>
+        <a class="linkbtn b-yellow" id="linkGmapNow" href="https://www.google.com/maps" target="_blank" rel="noopener">開啟 Google 地圖</a>
+      </div>
+      <div class="panel">
+        <div id="gpsInfo">尚未開啟真實定位，目前顯示示範座標。</div>
+        <div id="coordTxt" style="font-weight:800;margin-top:4px;">25.014300, 121.467200</div>
+      </div>
+      <div class="map-box">
+        <svg viewBox="0 0 400 220">
+          <rect x="0" y="0" width="400" height="220" fill="#EBF4F9" />
+          <line x1="0" y1="75" x2="400" y2="75" stroke="#FFFFFF" stroke-width="7" />
+          <line x1="0" y1="145" x2="400" y2="145" stroke="#FFF3C4" stroke-width="9" />
+          <line x1="130" y1="0" x2="130" y2="220" stroke="#FFFFFF" stroke-width="7" />
+          <line x1="265" y1="0" x2="265" y2="220" stroke="#FFF3C4" stroke-width="8" />
+          <polyline id="svgPath" fill="none" stroke="#1A73E8" stroke-width="3" stroke-dasharray="4 4" points="" />
+          <g id="svgPins"></g>
+          <circle cx="200" cy="110" r="8" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5" />
+          <text x="200" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">目前位置</text>
+        </svg>
+      </div>
+      <div class="row-btns">
+        <button type="button" class="btn b-light" id="btnStep">模擬前進一步</button>
+        <button type="button" class="btn b-light" id="btnAuto">自動模擬走動</button>
+        <button type="button" class="btn b-light" id="btnCopy">複製座標與連結</button>
+      </div>
+      <div id="spotBox"></div>
+    </div>
+
+    <!-- 2. 假通話 -->
+    <div class="box hide" id="pageCall">
+      <div style="font-weight:800;font-size:15px;">AI 擬真假通話</div>
+      <label class="field">來電角色
+        <select id="roleSel">
+          <option value="家人（媽媽）">家人（媽媽）</option>
+          <option value="室友／同學">室友／同學</option>
+          <option value="親友">親友</option>
+        </select>
+      </label>
+      <label class="field">回答間隔緩衝（秒）：<span id="bufVal">4</span>
+        <input type="range" id="bufRange" min="2" max="10" value="4" />
+      </label>
+      <label class="field">自訂音檔（選填）
+        <input type="file" id="audioPick" accept="audio/*" />
+      </label>
+      <div class="row-btns">
+        <button type="button" class="btn b-blue" id="btnCallStart">開始假通話</button>
+        <button type="button" class="btn b-yellow" id="btnCallReply">觸發位置應答</button>
+        <button type="button" class="btn b-light" id="btnCallStop">結束通話</button>
+      </div>
+      <div class="panel" id="callStatusBox">尚未開始假通話。</div>
+    </div>
+
+    <!-- 3. 緊急通訊與錄影 -->
+    <div class="box hide" id="pageSos">
+      <div style="font-weight:800;font-size:15px;">緊急通訊與錄影存證</div>
+      <div class="panel" id="emergSummary">緊急聯絡目標：緊急聯絡人（預設撥號 110）</div>
+      <div class="row-btns">
+        <a class="linkbtn b-red" id="linkTel" href="tel:110">一鍵撥號（110）</a>
+        <a class="linkbtn b-yellow" id="linkSms" href="sms:">發送定位簡訊</a>
+        <button type="button" class="btn b-light" id="btnShareLoc">分享／複製位置</button>
+        <button type="button" class="btn b-blue" id="btnLogSos">記錄緊急事件</button>
+      </div>
+
+      <div style="font-weight:800;font-size:14px;margin-top:14px;">現場錄影存證</div>
+      <div class="row-btns">
+        <button type="button" class="btn b-blue" id="btnCamOpen">開啟鏡頭</button>
+        <button type="button" class="btn b-green" id="btnRecStart">開始錄影</button>
+        <button type="button" class="btn b-red" id="btnRecStop">停止並儲存</button>
+        <button type="button" class="btn b-light" id="btnClearLog">清空紀錄</button>
+      </div>
+      <div class="panel">
+        <video id="vidBox" autoplay playsinline muted style="width:100%;max-height:200px;display:none;background:#000;border-radius:8px;"></video>
+        <div id="camTip">鏡頭尚未開啟。需在支援相機的瀏覽器與 HTTPS 環境授權使用。</div>
+      </div>
+      <div id="logBox"></div>
+    </div>
+
+    <!-- 4. 設定 -->
+    <div class="box hide" id="pagePref">
+      <div style="font-weight:800;font-size:15px;">個人化設定</div>
+      <label class="field">緊急聯絡人名稱
+        <input type="text" id="inName" value="緊急聯絡人" />
+      </label>
+      <label class="field">緊急聯絡人電話（留空預設 110）
+        <input type="tel" id="inPhone" placeholder="例如 0912345678" />
+      </label>
+      <label class="field">語音播報
+        <select id="selTts">
+          <option value="on">開啟語音播報</option>
+          <option value="off">關閉語音播報</option>
+        </select>
+      </label>
+      <div class="row-btns">
+        <button type="button" class="btn b-blue" id="btnSaveSet">儲存設定</button>
+        <button type="button" class="btn b-light" id="btnResetSet">恢復預設</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var pos = { lat: 25.0143, lng: 121.4672, src: '示範座標' };
+      var path = [[pos.lat, pos.lng]];
+      var watchId = null;
+      var trackingRequested = false;
+      var hasReceivedFix = false;
+      var autoTimer = null;
+      var bufTimer = null;
+      var customAudio = null;
+      var streamObj = null;
+      var recorder = null;
+      var chunks = [];
+      var recording = false;
+      var recSeq = 0;
+      var logs = [{ t: '初始化', title: '系統就緒', sub: '可測試定位、假通話、緊急撥號／簡訊與錄影存證', url: '' }];
+      var cfg = { name: '緊急聯絡人', phone: '', tts: true };
+
+      var places = [
+        { name: '7-ELEVEN 板橋站前門市', lat: 25.0149, lng: 121.4648 },
+        { name: '全家板橋重慶店', lat: 25.0127, lng: 121.4692 },
+        { name: '海山分局板橋派出所', lat: 25.0119, lng: 121.4623 },
+        { name: '捷運府中站 1 號出口', lat: 25.0084, lng: 121.4595 }
+      ];
+
+      function say(text) {
+        document.getElementById('msgBar').textContent = text;
+      }
+
+      function nowStr() {
+        return new Date().toLocaleTimeString('zh-Hant', { hour12: false });
+      }
+
+      function isSecureOrigin() {
+        if (typeof window.isSecureContext === 'boolean') {
+          return window.isSecureContext;
+        }
+        return window.location.protocol === 'https:' ||
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1';
+      }
+
+      function distM(a, b) {
+        var R = 6371000;
+        var r = function (x) { return (x * Math.PI) / 180; };
+        var dLat = r(b.lat - a.lat);
+        var dLng = r(b.lng - a.lng);
+        var k = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return Math.round(2 * R * Math.atan2(Math.sqrt(k), Math.sqrt(1 - k)));
+      }
+
+      function toXY(pt) {
+        var mLat = 111320;
+        var mLng = 111320 * Math.cos((pos.lat * Math.PI) / 180);
+        var x = 200 + (pt.lng - pos.lng) * mLng * 0.25;
+        var y = 110 + (pos.lat - pt.lat) * mLat * 0.25;
+        return {
+          x: Math.max(16, Math.min(384, x)),
+          y: Math.max(18, Math.min(204, y))
+        };
+      }
+
+      function refreshLinks() {
+        var num = (cfg.phone || '').trim() || '110';
+        var gmap = 'https://www.google.com/maps/search/?api=1&query=' + pos.lat + ',' + pos.lng;
+        var smsTxt = encodeURIComponent('【beacon 緊急求助】位置：' + pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6) + ' ' + gmap);
+        document.getElementById('linkGmapNow').href = gmap;
+        document.getElementById('linkTel').href = 'tel:' + encodeURIComponent(num);
+        document.getElementById('linkTel').textContent = '一鍵撥號（' + num + '）';
+        document.getElementById('linkSms').href = cfg.phone ? ('sms:' + encodeURIComponent(cfg.phone) + '?body=' + smsTxt) : ('sms:?body=' + smsTxt);
+        document.getElementById('emergSummary').textContent = '緊急聯絡目標：' + cfg.name + '（撥號：' + num + '）';
+      }
+
+      function renderLoc() {
+        document.getElementById('coordTxt').textContent = pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6) + '（' + pos.src + '）';
+        refreshLinks();
+
+        var pts = path.slice(-20).map(function (p) {
+          var xy = toXY({ lat: p[0], lng: p[1] });
+          return xy.x.toFixed(1) + ',' + xy.y.toFixed(1);
+        });
+        document.getElementById('svgPath').setAttribute('points', pts.join(' '));
+
+        var sorted = places.map(function (p) {
+          return { name: p.name, lat: p.lat, lng: p.lng, d: distM(pos, p) };
+        }).sort(function (a, b) { return a.d - b.d; });
+
+        var pinHtml = '';
+        var listHtml = '';
+        for (var i = 0; i < sorted.length; i++) {
+          var s = sorted[i];
+          var xy = toXY(s);
+          var nav = 'https://www.google.com/maps/dir/?api=1&origin=' + pos.lat + ',' + pos.lng + '&destination=' + s.lat + ',' + s.lng + '&travelmode=walking';
+          pinHtml += '<circle cx="' + xy.x.toFixed(1) + '" cy="' + xy.y.toFixed(1) + '" r="6" fill="' + (i === 0 ? '#EA4335' : '#2563EB') + '" stroke="#FFF" stroke-width="2" />';
+          pinHtml += '<text x="' + xy.x.toFixed(1) + '" y="' + (xy.y - 9).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">' + s.name.slice(0, 5) + ' ' + s.d + 'm</text>';
+          listHtml += '<div class="spot"><div><div style="font-weight:800;font-size:13.5px;">' + (i === 0 ? '最近・' : '') + s.name + '</div><div style="font-size:12px;color:#475569;">約 ' + s.d + ' 公尺・步行約 ' + Math.max(1, Math.round(s.d / 75)) + ' 分鐘</div></div><a class="linkbtn b-blue" href="' + nav + '" target="_blank" rel="noopener">導航</a></div>';
+        }
+        document.getElementById('svgPins').innerHTML = pinHtml;
+        document.getElementById('spotBox').innerHTML = listHtml;
+      }
+
+      function renderLogs() {
+        var html = '';
+        for (var i = 0; i < logs.length; i++) {
+          var item = logs[i];
+          html += '<div class="panel"><div style="font-weight:800;">' + item.title + ' <span style="font-size:11px;color:#45718C;">(' + item.t + ')</span></div><div style="color:#475569;margin-top:2px;">' + item.sub + '</div>' + (item.url ? '<div style="margin-top:6px;"><a class="linkbtn b-light" href="' + item.url + '" download="beacon-record.webm">下載錄影檔</a></div>' : '') + '</div>';
+        }
+        document.getElementById('logBox').innerHTML = html;
+      }
+
+      // 分頁按鈕
+      var tabs = document.querySelectorAll('.tab');
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].addEventListener('click', function () {
+          var target = this.getAttribute('data-page');
+          for (var k = 0; k < tabs.length; k++) tabs[k].classList.remove('on');
+          this.classList.add('on');
+          var pages = ['pageMap', 'pageCall', 'pageSos', 'pagePref'];
+          for (var p = 0; p < pages.length; p++) {
+            var el = document.getElementById(pages[p]);
+            if (pages[p] === target) el.classList.remove('hide');
+            else el.classList.add('hide');
+          }
+          say('已切換至「' + this.textContent + '」。');
+        });
+      }
+
+      function resetGpsButtonUI(pillText) {
+        var btn = document.getElementById('btnGpsToggle');
+        btn.textContent = '開啟定位權限並追蹤';
+        btn.className = 'btn b-blue';
+        document.getElementById('gpsPill').textContent = pillText || '定位：未開啟';
+      }
+
+      function setActiveTrackingUI() {
+        var btn = document.getElementById('btnGpsToggle');
+        btn.textContent = '關閉定位追蹤';
+        btn.className = 'btn b-red';
+        document.getElementById('gpsPill').textContent = '定位：即時追蹤中';
+      }
+
+      function startGeo() {
+        if (!isSecureOrigin()) {
+          resetGpsButtonUI('定位：需 HTTPS');
+          document.getElementById('gpsInfo').textContent = '目前非 HTTPS 安全連線（協定：' + window.location.protocol + '），瀏覽器可能封鎖定位功能，請改用 HTTPS 網址或 localhost 開啟。';
+          say('目前非 HTTPS 安全連線，無法保證定位正常運作。');
+          return;
+        }
+
+        if (!navigator.geolocation) {
+          resetGpsButtonUI('定位：不支援');
+          document.getElementById('gpsInfo').textContent = '此瀏覽器不支援 Geolocation，可使用模擬移動測試。';
+          say('此瀏覽器不支援定位，可使用模擬移動測試。');
+          return;
+        }
+
+        if (watchId !== null) {
+          navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+        }
+
+        trackingRequested = true;
+        hasReceivedFix = false;
+        document.getElementById('gpsPill').textContent = '定位：請求中';
+        document.getElementById('btnGpsToggle').textContent = '關閉定位追蹤';
+        document.getElementById('btnGpsToggle').className = 'btn b-red';
+        document.getElementById('gpsInfo').textContent = '正在透過 watchPosition 請求定位與等待第一筆有效位置...';
+        say('已啟動定位追蹤，等待第一筆有效位置...');
+
+        watchId = navigator.geolocation.watchPosition(
+          function (p) {
+            if (!trackingRequested) return;
+            var firstFix = !hasReceivedFix;
+            hasReceivedFix = true;
+            pos = {
+              lat: p.coords.latitude,
+              lng: p.coords.longitude,
+              src: 'GPS 即時追蹤（誤差約 ' + Math.round(p.coords.accuracy || 0) + 'm）'
+            };
+            path.push([pos.lat, pos.lng]);
+            setActiveTrackingUI();
+            document.getElementById('gpsInfo').textContent = '已收到有效位置並持續即時追蹤中（' + nowStr() + '）。';
+            renderLoc();
+            if (firstFix) {
+              say('已收到第一筆有效位置，進入即時追蹤中。');
+            }
+          },
+          function (err) {
+            if (!trackingRequested) return;
+            var code = err && typeof err.code === 'number' ? err.code : 0;
+            var errMsg = '目前無法取得位置';
+            var pillLabel = '定位：定位失敗';
+            if (code === 1) {
+              errMsg = '定位權限被拒絕';
+              pillLabel = '定位：權限被拒絕';
+            } else if (code === 2) {
+              errMsg = '目前無法取得位置';
+              pillLabel = '定位：無法取得位置';
+            } else if (code === 3) {
+              errMsg = '取得位置逾時';
+              pillLabel = '定位：取得位置逾時';
+            }
+            if (!hasReceivedFix) {
+              resetGpsButtonUI(pillLabel);
+            } else {
+              document.getElementById('gpsPill').textContent = pillLabel;
+            }
+            document.getElementById('gpsInfo').textContent = errMsg + '（錯誤碼 ' + code + '）。';
+            say(errMsg + '。');
+          },
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
+        );
+      }
+
+      function stopGeo() {
+        trackingRequested = false;
+        hasReceivedFix = false;
+        if (watchId !== null && navigator.geolocation) {
+          navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+        }
+        resetGpsButtonUI('定位：未開啟');
+        document.getElementById('gpsInfo').textContent = '已停止定位追蹤。';
+        say('已停止定位追蹤。');
+      }
+
+      document.getElementById('btnGpsToggle').addEventListener('click', function () {
+        if (trackingRequested || watchId !== null) stopGeo();
+        else startGeo();
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && trackingRequested) {
+          startGeo();
+          say('回到頁面，已重新啟動定位追蹤。');
+        }
+      });
+
+      document.getElementById('btnStep').addEventListener('click', function () {
+        pos = { lat: pos.lat - 0.0002, lng: pos.lng - 0.00025, src: '模擬前進' };
+        path.push([pos.lat, pos.lng]);
+        renderLoc();
+        say('已模擬前進一步並更新附近安全點。');
+      });
+
+      document.getElementById('btnAuto').addEventListener('click', function () {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          this.textContent = '自動模擬走動';
+          say('已停止自動模擬走動。');
+          return;
+        }
+        this.textContent = '停止自動走動';
+        say('自動模擬走動已啟動。');
+        autoTimer = setInterval(function () {
+          pos = { lat: pos.lat - 0.00016, lng: pos.lng - 0.0002, src: '自動走動中' };
+          path.push([pos.lat, pos.lng]);
+          renderLoc();
+        }, 2000);
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', function () {
+        var txt = pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6) + ' | https://www.google.com/maps/search/?api=1&query=' + pos.lat + ',' + pos.lng;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { say('已複製座標與地圖連結。'); }, function () { say(txt); });
+        } else {
+          say(txt);
+        }
+      });
+
+      // 假通話
+      document.getElementById('bufRange').addEventListener('input', function () {
+        document.getElementById('bufVal').textContent = this.value;
+        say('回答緩衝已設為 ' + this.value + ' 秒。');
+      });
+
+      document.getElementById('audioPick').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        customAudio = new Audio(URL.createObjectURL(f));
+        say('已載入音檔：' + f.name);
+      });
+
+      function runCallLine(msg) {
+        var sec = Number(document.getElementById('bufRange').value || 4);
+        var role = document.getElementById('roleSel').value;
+        if (bufTimer) clearInterval(bufTimer);
+        document.getElementById('callStatusBox').textContent = '【' + role + '】' + msg + '（緩衝 ' + sec + ' 秒）';
+        if (customAudio) {
+          customAudio.currentTime = 0;
+          customAudio.play().catch(function () {});
+        }
+        if (cfg.tts && window.speechSynthesis) {
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(msg);
+            u.lang = 'zh-TW';
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+        bufTimer = setInterval(function () {
+          sec -= 1;
+          if (sec <= 0) {
+            clearInterval(bufTimer);
+            bufTimer = null;
+          }
+        }, 1000);
+      }
+
+      document.getElementById('btnCallStart').addEventListener('click', function () {
+        runCallLine('喂？妳走到哪裡了？我一直看著妳，慢慢走喔。');
+        say('假通話已開始。');
+      });
+
+      document.getElementById('btnCallReply').addEventListener('click', function () {
+        runCallLine('好，我知道妳在 ' + pos.lat.toFixed(4) + ', ' + pos.lng.toFixed(4) + ' 附近，我陪妳講電話。');
+        say('已觸發應答。');
+      });
+
+      document.getElementById('btnCallStop').addEventListener('click', function () {
+        if (bufTimer) clearInterval(bufTimer);
+        if (window.speechSynthesis) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        document.getElementById('callStatusBox').textContent = '假通話已結束。';
+        say('已結束假通話。');
+      });
+
+      // 緊急通訊與錄影
+      document.getElementById('linkTel').addEventListener('click', function () {
+        say('正在開啟撥號介面。');
+      });
+      document.getElementById('linkSms').addEventListener('click', function () {
+        say('正在開啟簡訊介面並帶入定位。');
+      });
+      document.getElementById('btnShareLoc').addEventListener('click', function () {
+        var gmap = 'https://www.google.com/maps/search/?api=1&query=' + pos.lat + ',' + pos.lng;
+        if (navigator.share) {
+          navigator.share({ title: 'beacon 位置', text: pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6), url: gmap })
+            .then(function () { say('已開啟分享選單。'); })
+            .catch(function () { say('地圖連結：' + gmap); });
+        } else {
+          say('地圖連結：' + gmap);
+        }
+      });
+      document.getElementById('btnLogSos').addEventListener('click', function () {
+        logs.unshift({ t: nowStr(), title: '緊急事件紀錄', sub: pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6), url: '' });
+        renderLogs();
+        say('已記錄緊急事件。');
+      });
+
+      function openCam() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById('camTip').textContent = '目前瀏覽器或環境不支援 getUserMedia 相機存取。';
+          return Promise.resolve(null);
+        }
+        if (streamObj) return Promise.resolve(streamObj);
+        return navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function (s) {
+          streamObj = s;
+          var v = document.getElementById('vidBox');
+          v.srcObject = s;
+          v.style.display = 'block';
+          document.getElementById('camTip').textContent = '鏡頭已開啟。';
+          return s;
+        }).catch(function (err) {
+          document.getElementById('camTip').textContent = '無法開啟鏡頭（' + (err && err.name ? err.name : '權限未允許或無鏡頭') + '）。';
+          return null;
+        });
+      }
+
+      document.getElementById('btnCamOpen').addEventListener('click', function () {
+        openCam().then(function (s) { say(s ? '鏡頭預覽已開啟。' : '鏡頭未開啟，請檢查權限或 HTTPS 環境。'); });
+      });
+
+      document.getElementById('btnRecStart').addEventListener('click', function () {
+        if (recording) {
+          say('已經在錄影中。');
+          return;
+        }
+        recSeq += 1;
+        openCam().then(function (s) {
+          recording = true;
+          chunks = [];
+          if (s && window.MediaRecorder) {
+            try {
+              recorder = new MediaRecorder(s);
+              recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+              recorder.onstop = function () {
+                var blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+                var url = URL.createObjectURL(blob);
+                logs.unshift({ t: nowStr(), title: '存證錄影 #' + recSeq + ' 已完成', sub: '位置 ' + pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5), url: url });
+                renderLogs();
+              };
+              recorder.start();
+              say('開始真實錄影 #' + recSeq + '。');
+              return;
+            } catch (e) {}
+          }
+          logs.unshift({ t: nowStr(), title: '存證紀錄 #' + recSeq + '（無實體鏡頭串流）', sub: '位置 ' + pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5), url: '' });
+          renderLogs();
+          say('已開始存證紀錄 #' + recSeq + '。');
+        });
+      });
+
+      document.getElementById('btnRecStop').addEventListener('click', function () {
+        if (!recording) {
+          say('目前沒有進行中的錄影。');
+          return;
+        }
+        recording = false;
+        if (recorder && recorder.state !== 'inactive') {
+          recorder.stop();
+        }
+        if (streamObj) {
+          var tracks = streamObj.getTracks();
+          for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+          streamObj = null;
+          document.getElementById('vidBox').style.display = 'none';
+          document.getElementById('camTip').textContent = '已停止錄影並關閉鏡頭。';
+        }
+        say('已停止錄影。');
+      });
+
+      document.getElementById('btnClearLog').addEventListener('click', function () {
+        logs = [{ t: nowStr(), title: '紀錄已清空', sub: '系統待命中', url: '' }];
+        renderLogs();
+        say('已清空紀錄。');
+      });
+
+      // 設定
+      document.getElementById('btnSaveSet').addEventListener('click', function () {
+        cfg.name = (document.getElementById('inName').value || '').trim() || '緊急聯絡人';
+        cfg.phone = (document.getElementById('inPhone').value || '').trim();
+        cfg.tts = document.getElementById('selTts').value === 'on';
+        refreshLinks();
+        say('已儲存設定。');
+      });
+
+      document.getElementById('btnResetSet').addEventListener('click', function () {
+        cfg = { name: '緊急聯絡人', phone: '', tts: true };
+        document.getElementById('inName').value = cfg.name;
+        document.getElementById('inPhone').value = '';
+        document.getElementById('selTts').value = 'on';
+        refreshLinks();
+        say('已恢復預設設定。');
+      });
+
+      renderLoc();
+      renderLogs();
+    })();
+  </script>
+</body>
+</html>
