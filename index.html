@@ -220,61 +220,6 @@
       display: block;
     }
 
-    .nearest-summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .nearest-chip {
-      background: var(--beacon-blue-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      font-size: 11.5px;
-    }
-
-    .nearest-chip-title {
-      font-weight: 800;
-      color: var(--beacon-blue-dark);
-    }
-
-    .nearest-chip-val {
-      font-weight: 700;
-      color: #0F172A;
-      margin-top: 2px;
-      word-break: break-word;
-    }
-
-    .spot-list {
-      display: grid;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .spot-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-    }
-
-    .spot-name {
-      font-weight: 800;
-      font-size: 14px;
-    }
-
-    .spot-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
     /* 擬真手機通話介面 */
     .phone-screen {
       margin-top: 12px;
@@ -499,10 +444,10 @@
     <!-- 1. 定位與地圖 -->
     <section id="mapTab" class="card">
       <div class="section-title">
-        <span>即時定位權限與安全點</span>
+        <span>即時定位權限與地圖</span>
         <span style="font-size: 12px; color: var(--muted);" id="updateTimeText">尚未更新</span>
       </div>
-      <p class="hint">開啟定位權限後將持續追蹤位置，並自動抓取周圍 800 公尺內真實超商、派出所與捷運站。</p>
+      <p class="hint">開啟定位權限後將持續追蹤位置，並同步更新目前座標與 Google 地圖查看連結。</p>
 
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btnToggleLocation">📍 開啟定位權限並開始追蹤</button>
@@ -538,9 +483,7 @@
             <line x1="315" y1="0" x2="315" y2="240" stroke="#FFFFFF" stroke-width="7" />
           </g>
 
-          <line id="guideLine" x1="210" y1="120" x2="210" y2="120" stroke="#1A73E8" stroke-width="2.5" stroke-dasharray="5 4" />
           <polyline id="trailLine" fill="none" stroke="#1A73E8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="" />
-          <g id="placeMarkers"></g>
 
           <circle cx="210" cy="120" r="15" fill="#4285F4" opacity="0.22" />
           <circle cx="210" cy="120" r="8" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5" />
@@ -554,13 +497,6 @@
         <button type="button" class="btn-soft" id="btnAutoMove">▶ 自動模擬走動</button>
         <button type="button" class="btn-soft" id="btnCopyLocation">📋 複製座標與地圖連結</button>
       </div>
-
-      <div style="margin-top: 14px; font-weight: 800; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center;">
-        <span>附近最近安全點（超商・捷運站・派出所）</span>
-        <span id="placesSourceTag" style="font-size: 11.5px; font-weight: 700; color: var(--beacon-blue-dark);">預設清單</span>
-      </div>
-      <div class="nearest-summary" id="nearestSummary"></div>
-      <div class="spot-list" id="spotList"></div>
     </section>
 
     <!-- 2. 擬真假通話 -->
@@ -719,28 +655,12 @@
         source: '台北市立松山高級中學（預設示範點）'
       };
 
-      // 預設安全點清單（松山高中周邊；Overpass API 失敗或無定位時作為備援）
-      const DEFAULT_SAFE_PLACES = [
-        { name: '7-ELEVEN 松高門市', kind: '24H 超商', lat: 25.0431, lng: 121.5646 },
-        { name: '全家 FamilyMart 基隆路店', kind: '24H 超商', lat: 25.0445, lng: 121.5664 },
-        { name: '捷運市政府站 1 號出口', kind: '捷運站', lat: 25.0412, lng: 121.5652 },
-        { name: '信義分局三張犁派出所', kind: '派出所', lat: 25.0398, lng: 121.5678 },
-        { name: '7-ELEVEN 永吉門市', kind: '24H 超商', lat: 25.0449, lng: 121.5685 },
-        { name: '捷運永春站 1 號出口', kind: '捷運站', lat: 25.0408, lng: 121.5762 },
-        { name: '松山分局中崙派出所', kind: '派出所', lat: 25.0482, lng: 121.5579 }
-      ];
-
       let currentPos = { ...DEFAULT_POS };
-      let activeSafePlaces = [...DEFAULT_SAFE_PLACES];
       let trail = [[currentPos.lat, currentPos.lng]];
       let watchId = null;
       let isTracking = false;
       let hasReceivedValidPosition = false;
       let autoMoveTimer = null;
-
-      // Overpass API 抓取狀態控制（避免頻繁移動重複打 API）
-      let lastOsmFetchPos = null;
-      let isFetchingOsm = false;
 
       // 假通話狀態
       let callActive = false;
@@ -806,16 +726,11 @@
         gpsStatusDesc: document.getElementById('gpsStatusDesc'),
         coordDisplay: document.getElementById('coordDisplay'),
         updateTimeText: document.getElementById('updateTimeText'),
-        placesSourceTag: document.getElementById('placesSourceTag'),
-        nearestSummary: document.getElementById('nearestSummary'),
-        spotList: document.getElementById('spotList'),
         btnStepMove: document.getElementById('btnStepMove'),
         btnAutoMove: document.getElementById('btnAutoMove'),
         btnCopyLocation: document.getElementById('btnCopyLocation'),
         roadGroup: document.getElementById('roadGroup'),
         trailLine: document.getElementById('trailLine'),
-        guideLine: document.getElementById('guideLine'),
-        placeMarkers: document.getElementById('placeMarkers'),
         callerRole: document.getElementById('callerRole'),
         callerAvatar: document.getElementById('callerAvatar'),
         callerDisplayName: document.getElementById('callerDisplayName'),
@@ -903,17 +818,6 @@
         });
       });
 
-      function calcMeters(a, b) {
-        const R = 6371000;
-        const rad = d => (d * Math.PI) / 180;
-        const dLat = rad(b.lat - a.lat);
-        const dLng = rad(b.lng - a.lng);
-        const h =
-          Math.sin(dLat / 2) ** 2 +
-          Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
-        return Math.round(2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
-      }
-
       function projectToMap(pt) {
         const mLat = 111320;
         const mLng = 111320 * Math.cos((currentPos.lat * Math.PI) / 180);
@@ -932,58 +836,6 @@
         els.btnGoogleMapsCurrent.href = `https://www.google.com/maps/search/?api=1&query=${currentPos.lat},${currentPos.lng}`;
         updateEmergencyLinks();
 
-        // 依目前位置重新計算距離並排序
-        const ranked = activeSafePlaces
-          .map(p => ({ ...p, dist: calcMeters(currentPos, p) }))
-          .sort((a, b) => a.dist - b.dist);
-
-        // 分別找出距離最近的超商、捷運站、派出所
-        const nearestStore = ranked.find(p => p.kind === '24H 超商');
-        const nearestMrt = ranked.find(p => p.kind === '捷運站');
-        const nearestPolice = ranked.find(p => p.kind === '派出所');
-
-        const summaryCards = [
-          { title: '🏪 最近超商', item: nearestStore },
-          { title: '🚇 最近捷運站', item: nearestMrt },
-          { title: '🚓 最近派出所', item: nearestPolice }
-        ];
-
-        els.nearestSummary.innerHTML = summaryCards
-          .map(({ title, item }) => {
-            if (!item) {
-              return `
-                <div class="nearest-chip">
-                  <div class="nearest-chip-title">${title}</div>
-                  <div class="nearest-chip-val" style="color:var(--muted);">800m 內無資料</div>
-                </div>
-              `;
-            }
-            return `
-              <div class="nearest-chip">
-                <div class="nearest-chip-title">${title}</div>
-                <div class="nearest-chip-val">${item.name}（${item.dist}m）</div>
-              </div>
-            `;
-          })
-          .join('');
-
-        els.spotList.innerHTML = ranked
-          .map((s, idx) => {
-            const isNearest = idx === 0;
-            const mins = Math.max(1, Math.round(s.dist / 75));
-            const navUrl = `https://www.google.com/maps/dir/?api=1&origin=${currentPos.lat},${currentPos.lng}&destination=${s.lat},${s.lng}&travelmode=walking`;
-            return `
-              <div class="spot-row">
-                <div>
-                  <div class="spot-name">${isNearest ? '⭐ 最近・' : ''}${s.name} <span style="font-size:12px;color:var(--beacon-blue-dark);">(${s.kind})</span></div>
-                  <div class="spot-meta">約 ${s.dist} 公尺・步行約 ${mins} 分鐘</div>
-                </div>
-                <a class="btn-link btn-primary" href="${navUrl}" target="_blank" rel="noopener" style="padding:8px 11px;font-size:12px;">步行導航</a>
-              </div>
-            `;
-          })
-          .join('');
-
         if (els.roadGroup) {
           const sx = ((currentPos.lng * 10000) % 35) - 17.5;
           const sy = ((currentPos.lat * 10000) % 35) - 17.5;
@@ -995,127 +847,6 @@
           return `${xy.x.toFixed(1)},${xy.y.toFixed(1)}`;
         });
         els.trailLine.setAttribute('points', pts.join(' '));
-
-        if (ranked.length > 0) {
-          const nearestXY = projectToMap(ranked[0]);
-          els.guideLine.setAttribute('x1', '210');
-          els.guideLine.setAttribute('y1', '120');
-          els.guideLine.setAttribute('x2', nearestXY.x.toFixed(1));
-          els.guideLine.setAttribute('y2', nearestXY.y.toFixed(1));
-        }
-
-        els.placeMarkers.innerHTML = ranked
-          .map((s, idx) => {
-            const xy = projectToMap(s);
-            const isNearest = idx === 0;
-            const color = isNearest ? '#EA4335' : s.kind === '派出所' ? '#0F766E' : '#2563EB';
-            return `
-              <circle cx="${xy.x.toFixed(1)}" cy="${xy.y.toFixed(1)}" r="${isNearest ? 7 : 5.5}" fill="${color}" stroke="#FFFFFF" stroke-width="2" />
-              <text x="${xy.x.toFixed(1)}" y="${(xy.y - 10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">${isNearest ? '最近 ' : ''}${s.name.slice(0, 6)} ${s.dist}m</text>
-            `;
-          })
-          .join('');
-      }
-
-      // 透過 OpenStreetMap Overpass API 自動抓取周圍 800 公尺內真實超商、派出所與捷運站
-      async function fetchNearbyRealPlaces(lat, lng, force) {
-        if (isFetchingOsm) return;
-        if (!force && lastOsmFetchPos && calcMeters(lastOsmFetchPos, { lat, lng }) < 250) {
-          return;
-        }
-
-        isFetchingOsm = true;
-        els.placesSourceTag.textContent = '查詢真實周邊中...';
-
-        const overpassQuery = `
-          [out:json][timeout:10];
-          (
-            node["shop"="convenience"](around:800,${lat},${lng});
-            way["shop"="convenience"](around:800,${lat},${lng});
-            node["amenity"="police"](around:800,${lat},${lng});
-            way["amenity"="police"](around:800,${lat},${lng});
-            node["railway"="station"](around:800,${lat},${lng});
-            node["railway"="subway_entrance"](around:800,${lat},${lng});
-          );
-          out center;
-        `;
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-        try {
-          const resp = await fetch('https://overpass-api.de/api/interpreter', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-            body: 'data=' + encodeURIComponent(overpassQuery),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          if (!resp.ok) {
-            throw new Error(`HTTP ${resp.status}`);
-          }
-
-          const data = await resp.json();
-          const elements = Array.isArray(data && data.elements) ? data.elements : [];
-
-          const parsed = [];
-          for (const el of elements) {
-            const pLat = typeof el.lat === 'number' ? el.lat : el.center && el.center.lat;
-            const pLng = typeof el.lon === 'number' ? el.lon : el.center && el.center.lon;
-            if (!Number.isFinite(pLat) || !Number.isFinite(pLng)) continue;
-
-            const tags = el.tags || {};
-            let kind = '';
-            let fallbackName = '';
-
-            if (tags.amenity === 'police') {
-              kind = '派出所';
-              fallbackName = '派出所／警政單位';
-            } else if (tags.railway === 'station' || tags.railway === 'subway_entrance') {
-              kind = '捷運站';
-              fallbackName = '捷運／車站出入口';
-            } else if (tags.shop === 'convenience') {
-              kind = '24H 超商';
-              fallbackName = '便利商店';
-            } else {
-              continue;
-            }
-
-            const rawName = (tags['name:zh'] || tags.name || tags.brand || '').trim();
-            const name = rawName || fallbackName;
-
-            // 去除同類型且距離小於 45 公尺的重複點位（例如同一捷運站多個節點）
-            const isDup = parsed.some(
-              existing =>
-                existing.kind === kind &&
-                existing.name === name &&
-                calcMeters(existing, { lat: pLat, lng: pLng }) < 45
-            );
-            if (!isDup) {
-              parsed.push({ name, kind, lat: pLat, lng: pLng });
-            }
-          }
-
-          if (parsed.length === 0) {
-            throw new Error('周邊 800 公尺內未回傳有效地點');
-          }
-
-          activeSafePlaces = parsed;
-          lastOsmFetchPos = { lat, lng };
-          els.placesSourceTag.textContent = `OpenStreetMap 800m 即時（${parsed.length} 筆）`;
-          syncAllLocationUI();
-          showFeedback(`已從 OpenStreetMap 更新周圍 800 公尺內 ${parsed.length} 個真實安全點。`);
-        } catch (_) {
-          clearTimeout(timeoutId);
-          // 抓取失敗時自動退回預設清單
-          activeSafePlaces = [...DEFAULT_SAFE_PLACES];
-          els.placesSourceTag.textContent = '預設清單（OSM 查詢失敗已退回）';
-          syncAllLocationUI();
-          showFeedback('OpenStreetMap 周邊資料抓取失敗或逾時，已自動退回預設安全點清單。');
-        } finally {
-          isFetchingOsm = false;
-        }
       }
 
       // 收到 watchPosition 有效位置回呼
@@ -1144,14 +875,11 @@
         els.gpsBadge.textContent = '定位：即時追蹤中';
         els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
         els.btnToggleLocation.className = 'btn-danger';
-        els.gpsStatusDesc.textContent = '已取得即時定位並持續追蹤中，位置變動時已同步更新最近超商、捷運站與派出所。';
+        els.gpsStatusDesc.textContent = '已取得即時定位並持續追蹤中，位置變動時已同步更新座標與地圖。';
         syncAllLocationUI();
 
-        // 觸發 OpenStreetMap Overpass API 抓取周圍 800 公尺真實安全點
-        fetchNearbyRealPlaces(currentPos.lat, currentPos.lng, isFirstValid);
-
         if (isFirstValid) {
-          showFeedback('已收到首筆有效位置，進入即時追蹤中並查詢周圍 800m 安全點。');
+          showFeedback('已收到首筆有效位置，進入即時追蹤中。');
         }
       }
 
@@ -1167,13 +895,10 @@
           }
           isTracking = false;
           hasReceivedValidPosition = false;
-          activeSafePlaces = [...DEFAULT_SAFE_PLACES];
-          els.placesSourceTag.textContent = '預設清單';
           els.gpsBadge.textContent = '定位：定位權限被拒絕';
           els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
           els.btnToggleLocation.className = 'btn-primary';
           els.gpsStatusDesc.textContent = '定位權限被拒絕，已停止並清除追蹤。若需開啟請至瀏覽器設定允許定位權限；目前維持台北市立松山高級中學（預設示範點）。';
-          syncAllLocationUI();
           showFeedback('定位權限被拒絕，已停止定位追蹤。');
         } else if (code === 2) {
           // 錯誤碼 2：目前無法取得位置 -> 保留追蹤並讓按鈕顯示「關閉定位追蹤」
@@ -1221,7 +946,6 @@
 
         isTracking = true;
         hasReceivedValidPosition = false;
-        lastOsmFetchPos = null;
         els.gpsBadge.textContent = '定位：請求中';
         els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
         els.btnToggleLocation.className = 'btn-danger';
@@ -1270,7 +994,7 @@
 
       els.btnStepMove.addEventListener('click', () => {
         stepSimulatedMove(-0.00022, -0.00028, '手動模擬移動');
-        showFeedback('已模擬前進一步，小地圖與最近超商／捷運站／派出所距離已更新。');
+        showFeedback('已模擬前進一步，小地圖與目前座標已更新。');
       });
 
       els.btnAutoMove.addEventListener('click', () => {
