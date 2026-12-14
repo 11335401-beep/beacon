@@ -3,720 +3,1259 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>beacon 安心回家</title>
+  <title>beacon 安心回家｜夜歸安全守護</title>
   <style>
+    :root {
+      --beacon-blue: #6495B3;
+      --beacon-blue-dark: #45718C;
+      --beacon-blue-soft: #EBF3F8;
+      --beacon-yellow: #FFDD00;
+      --beacon-yellow-soft: #FFFBEB;
+      --bg: #F4F8FB;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #DCE7EE;
+      --danger: #DC2626;
+      --success: #15803D;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
       margin: 0;
-      padding: 12px;
-      background-color: #F4F8FB;
-      color: #0F172A;
+      padding: 0;
+      min-height: 100%;
+      background: #F4F8FB !important;
+      color: #0F172A !important;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      line-height: 1.5;
     }
-    .wrap {
-      max-width: 580px;
+
+    body {
+      padding: 14px 14px 40px;
+    }
+
+    .app {
+      max-width: 600px;
       margin: 0 auto;
+      display: grid;
+      gap: 12px;
     }
-    .box {
-      background-color: #FFFFFF;
-      border: 1px solid #DCE7EE;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
     }
-    .top-banner {
-      background-color: #6495B3;
+
+    .hero {
+      background: linear-gradient(135deg, var(--beacon-blue), var(--beacon-blue-dark));
       color: #FFFFFF;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
       gap: 8px;
     }
-    .pill {
-      background-color: #FFDD00;
+
+    .hero-sub {
+      font-size: 12.5px;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: var(--beacon-yellow);
       color: #0F172A;
       font-weight: 800;
       font-size: 12px;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       white-space: nowrap;
     }
-    .tabs {
-      display: flex;
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      background: var(--beacon-blue-soft);
+      padding: 6px;
+      border-radius: 14px;
     }
-    .tab {
-      background-color: #EBF3F8;
-      color: #355E78;
+
+    .tab-btn {
       border: 0;
-      border-radius: 10px;
-      padding: 8px 11px;
+      background: transparent;
+      color: var(--beacon-blue-dark);
       font-weight: 700;
       font-size: 13px;
+      padding: 9px 6px;
+      border-radius: 10px;
       cursor: pointer;
     }
-    .tab.on {
-      background-color: #6495B3;
+
+    .tab-btn.active {
+      background: var(--beacon-blue);
       color: #FFFFFF;
     }
-    .msg {
-      background-color: #FFFBEB;
-      border: 1px solid #FDE68A;
-      color: #78350F;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 12px;
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .row-btns {
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 10px;
     }
-    .btn, a.linkbtn {
+
+    button, a.btn-link {
+      appearance: none;
       border: 0;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .b-blue { background-color: #6495B3; color: #FFFFFF; }
-    .b-yellow { background-color: #FFDD00; color: #0F172A; }
-    .b-light { background-color: #EBF3F8; color: #355E78; }
-    .b-red { background-color: #DC2626; color: #FFFFFF; }
-    .b-green { background-color: #15803D; color: #FFFFFF; }
-    .panel {
-      background-color: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 12px;
-      padding: 10px 12px;
+
+    button:active, a.btn-link:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--beacon-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-yellow {
+      background: var(--beacon-yellow);
+      color: #0F172A;
+    }
+
+    .btn-soft {
+      background: var(--beacon-blue-soft);
+      color: var(--beacon-blue-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .feedback-bar {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--beacon-yellow-soft);
+      border: 1px solid #FDE68A;
+      color: #78350F;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .status-panel {
       margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
       font-size: 13px;
     }
-    .map-box {
-      background-color: #EBF4F9;
-      border: 1px solid #DCE7EE;
-      border-radius: 12px;
-      margin-top: 10px;
-      overflow: hidden;
+
+    .coord-line {
+      font-weight: 800;
+      font-size: 14px;
+      margin-top: 4px;
+      color: #0F172A;
     }
-    .map-box svg {
+
+    .minimap-wrap {
       width: 100%;
-      height: 220px;
+      height: 240px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      background: #EBF4F9;
+    }
+
+    svg.minimap {
+      width: 100%;
+      height: 100%;
       display: block;
     }
-    .spot {
-      background-color: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 8px;
+
+    .spot-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .spot-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
     }
-    .field {
-      display: block;
+
+    .spot-name {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .spot-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .call-box {
       margin-top: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #1E293B;
+      color: #F8FAFC;
+    }
+
+    .call-bubble {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 13.5px;
+      min-height: 46px;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    label.field-label {
+      display: grid;
+      gap: 4px;
       font-size: 13px;
       font-weight: 700;
     }
-    .field input, .field select {
-      display: block;
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="range"],
+    select {
       width: 100%;
-      box-sizing: border-box;
-      margin-top: 4px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid #CBD5E1;
-      background-color: #FFFFFF;
+      font-size: 13.5px;
+      background: #FFFFFF;
       color: #0F172A;
-      font-size: 13px;
     }
-    .hide {
-      display: none;
+
+    .camera-box {
+      margin-top: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0F172A;
+      border: 1px solid #334155;
+      position: relative;
+    }
+
+    video#camPreview {
+      width: 100%;
+      max-height: 240px;
+      display: block;
+      background: #0F172A;
+      object-fit: cover;
+    }
+
+    .cam-placeholder {
+      padding: 24px 14px;
+      text-align: center;
+      color: #CBD5E1;
+      font-size: 12.5px;
+    }
+
+    .log-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="box top-banner">
+  <div class="app">
+    <!-- 頂部燈塔品牌列 -->
+    <div class="card hero">
       <div>
-        <div style="font-size:18px;font-weight:800;">beacon 安心回家</div>
-        <div style="font-size:12px;">即時定位・安全點・假通話・緊急通訊與錄影存證</div>
+        <div class="hero-title">🗼 beacon 安心回家</div>
+        <div class="hero-sub">即時定位追蹤・附近安全點・擬真假通話・緊急通訊與錄影存證</div>
       </div>
-      <span class="pill" id="gpsPill">定位：未開啟</span>
+      <span class="badge" id="gpsBadge">定位：未開啟</span>
     </div>
 
-    <div class="tabs">
-      <button type="button" class="tab on" data-page="pageMap">定位與地圖</button>
-      <button type="button" class="tab" data-page="pageCall">假通話</button>
-      <button type="button" class="tab" data-page="pageSos">緊急通訊與錄影</button>
-      <button type="button" class="tab" data-page="pagePref">設定</button>
+    <!-- 功能分頁列 -->
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="mapTab">🗺️ 定位與地圖</button>
+      <button type="button" class="tab-btn" data-tab="callTab">📞 假通話</button>
+      <button type="button" class="tab-btn" data-tab="sosTab">🚨 緊急存證</button>
+      <button type="button" class="tab-btn" data-tab="prefTab">⚙️ 設定</button>
     </div>
 
-    <div class="msg" id="msgBar">已載入完成，請點擊任一按鈕測試。</div>
+    <!-- 全域按鈕即時回饋列 -->
+    <div class="feedback-bar" id="feedbackBar">系統已就緒：點擊任一按鈕皆會提供即時狀態回饋。</div>
 
     <!-- 1. 定位與地圖 -->
-    <div class="box" id="pageMap">
-      <div style="font-weight:800;font-size:15px;">即時定位與附近安全點</div>
-      <div class="row-btns">
-        <button type="button" class="btn b-blue" id="btnGpsToggle">開啟定位權限並追蹤</button>
-        <a class="linkbtn b-yellow" id="linkGmapNow" href="https://www.google.com/maps" target="_blank" rel="noopener">開啟 Google 地圖</a>
+    <section id="mapTab" class="card">
+      <div class="section-title">
+        <span>即時定位權限與安全點</span>
+        <span style="font-size: 12px; color: var(--muted);" id="updateTimeText">尚未更新</span>
       </div>
-      <div class="panel">
-        <div id="gpsInfo">尚未開啟真實定位，目前顯示示範座標。</div>
-        <div id="coordTxt" style="font-weight:800;margin-top:4px;">25.014300, 121.467200</div>
+      <p class="hint">開啟定位權限後將持續追蹤位置，並同步更新附近 24H 超商、派出所與 Google 地圖導航。</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnToggleLocation">📍 開啟定位權限並開始追蹤</button>
+        <a class="btn-link btn-yellow" id="btnGoogleMapsCurrent" href="https://www.google.com/maps" target="_blank" rel="noopener">🧭 Google 地圖查看目前位置</a>
       </div>
-      <div class="map-box">
-        <svg viewBox="0 0 400 220">
-          <rect x="0" y="0" width="400" height="220" fill="#EBF4F9" />
-          <line x1="0" y1="75" x2="400" y2="75" stroke="#FFFFFF" stroke-width="7" />
-          <line x1="0" y1="145" x2="400" y2="145" stroke="#FFF3C4" stroke-width="9" />
-          <line x1="130" y1="0" x2="130" y2="220" stroke="#FFFFFF" stroke-width="7" />
-          <line x1="265" y1="0" x2="265" y2="220" stroke="#FFF3C4" stroke-width="8" />
-          <polyline id="svgPath" fill="none" stroke="#1A73E8" stroke-width="3" stroke-dasharray="4 4" points="" />
-          <g id="svgPins"></g>
-          <circle cx="200" cy="110" r="8" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5" />
-          <text x="200" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">目前位置</text>
+
+      <div class="status-panel">
+        <div id="gpsStatusDesc">目前尚未啟動真實定位，顯示示範座標；您也可使用下方模擬移動測試同步效果。</div>
+        <div class="coord-line" id="coordDisplay">座標：25.014300, 121.467200（預設示範點）</div>
+      </div>
+
+      <div class="minimap-wrap">
+        <svg class="minimap" id="minimap" viewBox="0 0 420 240" aria-label="即時位置小地圖">
+          <defs>
+            <pattern id="cityGrid" width="70" height="70" patternUnits="userSpaceOnUse">
+              <rect width="70" height="70" fill="#EBF4F9" />
+              <rect x="6" y="6" width="58" height="58" rx="6" fill="#F7FBFE" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="420" height="240" fill="url(#cityGrid)" />
+          <rect x="20" y="18" width="76" height="40" rx="7" fill="#D1EAD0" />
+          <text x="58" y="42" text-anchor="middle" font-size="9.5" font-weight="700" fill="#276749">鄰里綠地</text>
+          <rect x="318" y="176" width="82" height="44" rx="7" fill="#D1EAD0" />
+          <text x="359" y="201" text-anchor="middle" font-size="9.5" font-weight="700" fill="#276749">安全公園</text>
+
+          <g id="roadGroup" stroke-linecap="round">
+            <line x1="0" y1="68" x2="420" y2="68" stroke="#FFFFFF" stroke-width="7" />
+            <line x1="0" y1="120" x2="420" y2="120" stroke="#FFF3C4" stroke-width="10" />
+            <line x1="0" y1="120" x2="420" y2="120" stroke="#D6C285" stroke-width="10" stroke-opacity="0.45" />
+            <line x1="0" y1="182" x2="420" y2="182" stroke="#FFFFFF" stroke-width="7" />
+            <line x1="125" y1="0" x2="125" y2="240" stroke="#FFFFFF" stroke-width="7" />
+            <line x1="210" y1="0" x2="210" y2="240" stroke="#FFF3C4" stroke-width="9" />
+            <line x1="315" y1="0" x2="315" y2="240" stroke="#FFFFFF" stroke-width="7" />
+          </g>
+
+          <line id="guideLine" x1="210" y1="120" x2="210" y2="120" stroke="#1A73E8" stroke-width="2.5" stroke-dasharray="5 4" />
+          <polyline id="trailLine" fill="none" stroke="#1A73E8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="" />
+          <g id="placeMarkers"></g>
+
+          <circle cx="210" cy="120" r="15" fill="#4285F4" opacity="0.22" />
+          <circle cx="210" cy="120" r="8" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5" />
+          <rect x="174" y="83" width="72" height="19" rx="9" fill="#0F172A" />
+          <text x="210" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">目前位置</text>
         </svg>
       </div>
-      <div class="row-btns">
-        <button type="button" class="btn b-light" id="btnStep">模擬前進一步</button>
-        <button type="button" class="btn b-light" id="btnAuto">自動模擬走動</button>
-        <button type="button" class="btn b-light" id="btnCopy">複製座標與連結</button>
-      </div>
-      <div id="spotBox"></div>
-    </div>
 
-    <!-- 2. 假通話 -->
-    <div class="box hide" id="pageCall">
-      <div style="font-weight:800;font-size:15px;">AI 擬真假通話</div>
-      <label class="field">來電角色
-        <select id="roleSel">
-          <option value="家人（媽媽）">家人（媽媽）</option>
-          <option value="室友／同學">室友／同學</option>
-          <option value="親友">親友</option>
-        </select>
-      </label>
-      <label class="field">回答間隔緩衝（秒）：<span id="bufVal">4</span>
-        <input type="range" id="bufRange" min="2" max="10" value="4" />
-      </label>
-      <label class="field">自訂音檔（選填）
-        <input type="file" id="audioPick" accept="audio/*" />
-      </label>
-      <div class="row-btns">
-        <button type="button" class="btn b-blue" id="btnCallStart">開始假通話</button>
-        <button type="button" class="btn b-yellow" id="btnCallReply">觸發位置應答</button>
-        <button type="button" class="btn b-light" id="btnCallStop">結束通話</button>
-      </div>
-      <div class="panel" id="callStatusBox">尚未開始假通話。</div>
-    </div>
-
-    <!-- 3. 緊急通訊與錄影 -->
-    <div class="box hide" id="pageSos">
-      <div style="font-weight:800;font-size:15px;">緊急通訊與錄影存證</div>
-      <div class="panel" id="emergSummary">緊急聯絡目標：緊急聯絡人（預設撥號 110）</div>
-      <div class="row-btns">
-        <a class="linkbtn b-red" id="linkTel" href="tel:110">一鍵撥號（110）</a>
-        <a class="linkbtn b-yellow" id="linkSms" href="sms:">發送定位簡訊</a>
-        <button type="button" class="btn b-light" id="btnShareLoc">分享／複製位置</button>
-        <button type="button" class="btn b-blue" id="btnLogSos">記錄緊急事件</button>
+      <div class="btn-row">
+        <button type="button" class="btn-soft" id="btnStepMove">🚶 模擬前進一步</button>
+        <button type="button" class="btn-soft" id="btnAutoMove">▶ 自動模擬走動</button>
+        <button type="button" class="btn-soft" id="btnCopyLocation">📋 複製座標與地圖連結</button>
       </div>
 
-      <div style="font-weight:800;font-size:14px;margin-top:14px;">現場錄影存證</div>
-      <div class="row-btns">
-        <button type="button" class="btn b-blue" id="btnCamOpen">開啟鏡頭</button>
-        <button type="button" class="btn b-green" id="btnRecStart">開始錄影</button>
-        <button type="button" class="btn b-red" id="btnRecStop">停止並儲存</button>
-        <button type="button" class="btn b-light" id="btnClearLog">清空紀錄</button>
-      </div>
-      <div class="panel">
-        <video id="vidBox" autoplay playsinline muted style="width:100%;max-height:200px;display:none;background:#000;border-radius:8px;"></video>
-        <div id="camTip">鏡頭尚未開啟。需在支援相機的瀏覽器與 HTTPS 環境授權使用。</div>
-      </div>
-      <div id="logBox"></div>
-    </div>
+      <div style="margin-top: 14px; font-weight: 800; font-size: 14.5px;">附近 24H 超商與安全點</div>
+      <div class="spot-list" id="spotList"></div>
+    </section>
 
-    <!-- 4. 設定 -->
-    <div class="box hide" id="pagePref">
-      <div style="font-weight:800;font-size:15px;">個人化設定</div>
-      <label class="field">緊急聯絡人名稱
-        <input type="text" id="inName" value="緊急聯絡人" />
-      </label>
-      <label class="field">緊急聯絡人電話（留空預設 110）
-        <input type="tel" id="inPhone" placeholder="例如 0912345678" />
-      </label>
-      <label class="field">語音播報
-        <select id="selTts">
-          <option value="on">開啟語音播報</option>
-          <option value="off">關閉語音播報</option>
-        </select>
-      </label>
-      <div class="row-btns">
-        <button type="button" class="btn b-blue" id="btnSaveSet">儲存設定</button>
-        <button type="button" class="btn b-light" id="btnResetSet">恢復預設</button>
+    <!-- 2. 擬真假通話 -->
+    <section id="callTab" class="card hidden">
+      <div class="section-title">
+        <span>AI 擬真假通話陪伴</span>
+        <span style="font-size: 12px; color: var(--beacon-blue-dark);" id="callStateLabel">待機中</span>
       </div>
-    </div>
+      <p class="hint">模擬接聽親友或家人來電，可調整回答間隔緩衝時間，並搭配語音播報或自訂音檔。</p>
+
+      <div class="field-grid">
+        <label class="field-label">
+          來電角色設定
+          <select id="callerRole">
+            <option value="家人（媽媽）">家人（媽媽）— 正在等妳回家</option>
+            <option value="室友／同學">室友／同學 — 正在樓下確認位置</option>
+            <option value="伴侶／親友">伴侶／親友 — 保持通話陪妳走完這段路</option>
+          </select>
+        </label>
+
+        <label class="field-label">
+          回答間隔緩衝時間：<span id="bufferSecLabel">4</span> 秒
+          <input type="range" id="bufferRange" min="2" max="10" step="1" value="4" />
+        </label>
+
+        <label class="field-label">
+          自訂來電／回應音檔（選填，支援 MP3 / WAV / M4A）
+          <input type="file" id="customAudioInput" accept="audio/*" />
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnStartFakeCall">📲 開始模擬來電</button>
+        <button type="button" class="btn-yellow" id="btnQuickReply">💬 觸發「我在超商附近」應答</button>
+        <button type="button" class="btn-soft" id="btnEndFakeCall">📴 結束通話</button>
+      </div>
+
+      <div class="call-box">
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#CBD5E1;">
+          <span id="callMeta">尚未開始通話</span>
+          <span id="callCountdown">緩衝倒數：--</span>
+        </div>
+        <div class="call-bubble" id="callDialogue">按下「開始模擬來電」後，系統會依設定角色與緩衝時間產生對話提示與語音播報。</div>
+      </div>
+    </section>
+
+    <!-- 3. 緊急通訊與錄影存證 -->
+    <section id="sosTab" class="card hidden">
+      <div class="section-title">
+        <span>緊急通訊與錄影存證</span>
+        <span style="font-size: 12px; color: var(--danger);" id="recStateLabel">未錄製</span>
+      </div>
+      <p class="hint">可一鍵撥打緊急聯絡人、發送含座標簡訊，並開啟鏡頭錄影存證（需 HTTPS 網址與相機／麥克風權限）。</p>
+
+      <div class="status-panel" id="sosBanner">
+        <strong>緊急通訊目標：</strong><span id="sosTargetSummary">緊急聯絡人（尚未設定電話）</span><br/>
+        <span style="font-size:12px; color:var(--muted);">按下撥號或簡訊會帶入目前座標與 Google 地圖連結。</span>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn-link btn-danger" id="btnCallEmergency" href="tel:110">📞 一鍵撥號（預設 110／聯絡人）</a>
+        <a class="btn-link btn-yellow" id="btnSmsEmergency" href="sms:">✉️ 發送含定位簡訊</a>
+        <button type="button" class="btn-soft" id="btnSharePosition">🔗 分享／複製位置</button>
+        <button type="button" class="btn-primary" id="btnTriggerSos">🚨 記錄緊急事件</button>
+      </div>
+
+      <div style="margin-top: 14px; font-weight: 800; font-size: 14.5px;">現場錄影存證（相機 + 麥克風）</div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnOpenCamera">📷 開啟鏡頭預覽</button>
+        <button type="button" class="btn-success" id="btnStartRecord">⏺️ 開始錄影存證</button>
+        <button type="button" class="btn-danger" id="btnStopRecord">⏹️ 停止並儲存</button>
+        <button type="button" class="btn-soft" id="btnClearLogs">🗑️ 清空紀錄</button>
+      </div>
+
+      <div class="camera-box">
+        <video id="camPreview" autoplay playsinline muted></video>
+        <div class="cam-placeholder" id="camPlaceholder">
+          鏡頭尚未開啟。點擊「開啟鏡頭預覽」或「開始錄影存證」以請求相機與麥克風權限；若環境不支援或被拒絕，系統仍會保留存證紀錄。
+        </div>
+      </div>
+
+      <div style="margin-top: 12px; font-weight: 800; font-size: 14px;">存證與緊急事件紀錄</div>
+      <div class="log-list" id="evidenceList"></div>
+    </section>
+
+    <!-- 4. 個人化設定 -->
+    <section id="prefTab" class="card hidden">
+      <div class="section-title">
+        <span>個人化偏好設定</span>
+      </div>
+      <p class="hint">設定緊急聯絡人姓名、緊急電話與語音播報開關，會同步套用到緊急通訊與假通話。</p>
+
+      <div class="field-grid">
+        <label class="field-label">
+          常用緊急聯絡人名稱
+          <input type="text" id="contactNameInput" value="緊急聯絡人" />
+        </label>
+
+        <label class="field-label">
+          緊急聯絡人電話（留空時一鍵撥號預設 110）
+          <input type="tel" id="contactPhoneInput" placeholder="例如：0912345678 或 110" />
+        </label>
+
+        <label class="field-label">
+          語音合成播報（SpeechSynthesis）
+          <select id="ttsEnabledSelect">
+            <option value="on">開啟語音播報（支援時自動朗讀假通話台詞）</option>
+            <option value="off">關閉語音播報（僅顯示文字與自訂音檔）</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnSavePref">💾 儲存設定</button>
+        <button type="button" class="btn-soft" id="btnResetPref">↺ 恢復預設值</button>
+      </div>
+    </section>
   </div>
 
   <script>
     (function () {
-      var pos = { lat: 25.0143, lng: 121.4672, src: '示範座標' };
-      var path = [[pos.lat, pos.lng]];
-      var watchId = null;
-      var trackingRequested = false;
-      var hasReceivedFix = false;
-      var autoTimer = null;
-      var bufTimer = null;
-      var customAudio = null;
-      var streamObj = null;
-      var recorder = null;
-      var chunks = [];
-      var recording = false;
-      var recSeq = 0;
-      var logs = [{ t: '初始化', title: '系統就緒', sub: '可測試定位、假通話、緊急撥號／簡訊與錄影存證', url: '' }];
-      var cfg = { name: '緊急聯絡人', phone: '', tts: true };
+      let currentPos = {
+        lat: 25.0143,
+        lng: 121.4672,
+        accuracy: 25,
+        source: '預設示範點'
+      };
+      let trail = [[currentPos.lat, currentPos.lng]];
+      let watchId = null;
+      let trackingRequested = false;
+      let hasReceivedValidPos = false;
+      let autoMoveTimer = null;
 
-      var places = [
-        { name: '7-ELEVEN 板橋站前門市', lat: 25.0149, lng: 121.4648 },
-        { name: '全家板橋重慶店', lat: 25.0127, lng: 121.4692 },
-        { name: '海山分局板橋派出所', lat: 25.0119, lng: 121.4623 },
-        { name: '捷運府中站 1 號出口', lat: 25.0084, lng: 121.4595 }
+      let callActive = false;
+      let bufferTimer = null;
+      let remainingBuffer = 0;
+      let customAudioUrl = null;
+      let customAudioPlayer = null;
+
+      let mediaStream = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecording = false;
+      let recCounter = 0;
+
+      const evidenceLogs = [
+        {
+          id: 'init-1',
+          time: '系統初始化',
+          title: '緊急通訊與存證模組已就緒',
+          detail: '可設定緊急聯絡人電話、發送含定位簡訊或啟動錄影存證',
+          downloadUrl: null,
+          fileName: null
+        }
       ];
 
-      function say(text) {
-        document.getElementById('msgBar').textContent = text;
+      let prefs = {
+        contactName: '緊急聯絡人',
+        contactPhone: '',
+        ttsEnabled: true
+      };
+
+      const safePlaces = [
+        { name: '7-ELEVEN 板橋站前門市', kind: '24H 超商', lat: 25.0149, lng: 121.4648 },
+        { name: '全家 FamilyMart 板橋重慶店', kind: '24H 超商', lat: 25.0127, lng: 121.4692 },
+        { name: '7-ELEVEN 府中商圈門市', kind: '24H 超商', lat: 25.0091, lng: 121.4609 },
+        { name: '海山分局板橋派出所', kind: '派出所', lat: 25.0119, lng: 121.4623 },
+        { name: '捷運府中站 1 號出口', kind: '捷運站', lat: 25.0084, lng: 121.4595 }
+      ];
+
+      const els = {
+        feedback: document.getElementById('feedbackBar'),
+        gpsBadge: document.getElementById('gpsBadge'),
+        btnToggleLocation: document.getElementById('btnToggleLocation'),
+        btnGoogleMapsCurrent: document.getElementById('btnGoogleMapsCurrent'),
+        gpsStatusDesc: document.getElementById('gpsStatusDesc'),
+        coordDisplay: document.getElementById('coordDisplay'),
+        updateTimeText: document.getElementById('updateTimeText'),
+        spotList: document.getElementById('spotList'),
+        btnStepMove: document.getElementById('btnStepMove'),
+        btnAutoMove: document.getElementById('btnAutoMove'),
+        btnCopyLocation: document.getElementById('btnCopyLocation'),
+        roadGroup: document.getElementById('roadGroup'),
+        trailLine: document.getElementById('trailLine'),
+        guideLine: document.getElementById('guideLine'),
+        placeMarkers: document.getElementById('placeMarkers'),
+        callerRole: document.getElementById('callerRole'),
+        bufferRange: document.getElementById('bufferRange'),
+        bufferSecLabel: document.getElementById('bufferSecLabel'),
+        customAudioInput: document.getElementById('customAudioInput'),
+        btnStartFakeCall: document.getElementById('btnStartFakeCall'),
+        btnQuickReply: document.getElementById('btnQuickReply'),
+        btnEndFakeCall: document.getElementById('btnEndFakeCall'),
+        callStateLabel: document.getElementById('callStateLabel'),
+        callMeta: document.getElementById('callMeta'),
+        callCountdown: document.getElementById('callCountdown'),
+        callDialogue: document.getElementById('callDialogue'),
+        recStateLabel: document.getElementById('recStateLabel'),
+        sosTargetSummary: document.getElementById('sosTargetSummary'),
+        btnCallEmergency: document.getElementById('btnCallEmergency'),
+        btnSmsEmergency: document.getElementById('btnSmsEmergency'),
+        btnSharePosition: document.getElementById('btnSharePosition'),
+        btnTriggerSos: document.getElementById('btnTriggerSos'),
+        btnOpenCamera: document.getElementById('btnOpenCamera'),
+        btnStartRecord: document.getElementById('btnStartRecord'),
+        btnStopRecord: document.getElementById('btnStopRecord'),
+        btnClearLogs: document.getElementById('btnClearLogs'),
+        camPreview: document.getElementById('camPreview'),
+        camPlaceholder: document.getElementById('camPlaceholder'),
+        evidenceList: document.getElementById('evidenceList'),
+        contactNameInput: document.getElementById('contactNameInput'),
+        contactPhoneInput: document.getElementById('contactPhoneInput'),
+        ttsEnabledSelect: document.getElementById('ttsEnabledSelect'),
+        btnSavePref: document.getElementById('btnSavePref'),
+        btnResetPref: document.getElementById('btnResetPref')
+      };
+
+      function showFeedback(msg) {
+        els.feedback.textContent = msg;
       }
 
-      function nowStr() {
+      function nowTimeStr() {
         return new Date().toLocaleTimeString('zh-Hant', { hour12: false });
       }
 
-      function isSecureOrigin() {
-        if (typeof window.isSecureContext === 'boolean') {
-          return window.isSecureContext;
-        }
-        return window.location.protocol === 'https:' ||
-          window.location.hostname === 'localhost' ||
-          window.location.hostname === '127.0.0.1';
+      function updateEmergencyLinks() {
+        const dialNum = (prefs.contactPhone || '').trim() || '110';
+        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${currentPos.lat},${currentPos.lng}`;
+        const smsBody = encodeURIComponent(
+          `【beacon 緊急求助】我目前位置在 ${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}，地圖：${gmapUrl}`
+        );
+        els.btnCallEmergency.href = `tel:${encodeURIComponent(dialNum)}`;
+        els.btnCallEmergency.textContent = `📞 一鍵撥號（${dialNum}）`;
+        els.btnSmsEmergency.href = prefs.contactPhone
+          ? `sms:${encodeURIComponent(prefs.contactPhone)}?body=${smsBody}`
+          : `sms:?body=${smsBody}`;
+        els.sosTargetSummary.textContent = `${prefs.contactName}（撥號目標：${dialNum}）`;
       }
 
-      function distM(a, b) {
-        var R = 6371000;
-        var r = function (x) { return (x * Math.PI) / 180; };
-        var dLat = r(b.lat - a.lat);
-        var dLng = r(b.lng - a.lng);
-        var k = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        return Math.round(2 * R * Math.atan2(Math.sqrt(k), Math.sqrt(1 - k)));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          ['mapTab', 'callTab', 'sosTab', 'prefTab'].forEach(secId => {
+            const sec = document.getElementById(secId);
+            if (secId === targetId) sec.classList.remove('hidden');
+            else sec.classList.add('hidden');
+          });
+          showFeedback(`已切換至「${btn.textContent.trim()}」。`);
+        });
+      });
+
+      function calcMeters(a, b) {
+        const R = 6371000;
+        const rad = d => (d * Math.PI) / 180;
+        const dLat = rad(b.lat - a.lat);
+        const dLng = rad(b.lng - a.lng);
+        const h =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+        return Math.round(2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
       }
 
-      function toXY(pt) {
-        var mLat = 111320;
-        var mLng = 111320 * Math.cos((pos.lat * Math.PI) / 180);
-        var x = 200 + (pt.lng - pos.lng) * mLng * 0.25;
-        var y = 110 + (pos.lat - pt.lat) * mLat * 0.25;
+      function projectToMap(pt) {
+        const mLat = 111320;
+        const mLng = 111320 * Math.cos((currentPos.lat * Math.PI) / 180);
+        const dx = (pt.lng - currentPos.lng) * mLng;
+        const dy = (currentPos.lat - pt.lat) * mLat;
+        const scale = 0.25;
         return {
-          x: Math.max(16, Math.min(384, x)),
-          y: Math.max(18, Math.min(204, y))
+          x: Math.max(18, Math.min(402, 210 + dx * scale)),
+          y: Math.max(22, Math.min(222, 120 + dy * scale))
         };
       }
 
-      function refreshLinks() {
-        var num = (cfg.phone || '').trim() || '110';
-        var gmap = 'https://www.google.com/maps/search/?api=1&query=' + pos.lat + ',' + pos.lng;
-        var smsTxt = encodeURIComponent('【beacon 緊急求助】位置：' + pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6) + ' ' + gmap);
-        document.getElementById('linkGmapNow').href = gmap;
-        document.getElementById('linkTel').href = 'tel:' + encodeURIComponent(num);
-        document.getElementById('linkTel').textContent = '一鍵撥號（' + num + '）';
-        document.getElementById('linkSms').href = cfg.phone ? ('sms:' + encodeURIComponent(cfg.phone) + '?body=' + smsTxt) : ('sms:?body=' + smsTxt);
-        document.getElementById('emergSummary').textContent = '緊急聯絡目標：' + cfg.name + '（撥號：' + num + '）';
-      }
+      function syncAllLocationUI() {
+        els.coordDisplay.textContent = `座標：${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}（${currentPos.source}）`;
+        els.updateTimeText.textContent = `更新於 ${nowTimeStr()}`;
+        els.btnGoogleMapsCurrent.href = `https://www.google.com/maps/search/?api=1&query=${currentPos.lat},${currentPos.lng}`;
+        updateEmergencyLinks();
 
-      function renderLoc() {
-        document.getElementById('coordTxt').textContent = pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6) + '（' + pos.src + '）';
-        refreshLinks();
+        const ranked = safePlaces
+          .map(p => ({ ...p, dist: calcMeters(currentPos, p) }))
+          .sort((a, b) => a.dist - b.dist);
 
-        var pts = path.slice(-20).map(function (p) {
-          var xy = toXY({ lat: p[0], lng: p[1] });
-          return xy.x.toFixed(1) + ',' + xy.y.toFixed(1);
+        els.spotList.innerHTML = ranked
+          .map((s, idx) => {
+            const isNearest = idx === 0;
+            const mins = Math.max(1, Math.round(s.dist / 75));
+            const navUrl = `https://www.google.com/maps/dir/?api=1&origin=${currentPos.lat},${currentPos.lng}&destination=${s.lat},${s.lng}&travelmode=walking`;
+            return `
+              <div class="spot-row">
+                <div>
+                  <div class="spot-name">${isNearest ? '⭐ 最近・' : ''}${s.name} <span style="font-size:12px;color:var(--beacon-blue-dark);">(${s.kind})</span></div>
+                  <div class="spot-meta">約 ${s.dist} 公尺・步行約 ${mins} 分鐘</div>
+                </div>
+                <a class="btn-link btn-primary" href="${navUrl}" target="_blank" rel="noopener" style="padding:8px 11px;font-size:12px;">步行導航</a>
+              </div>
+            `;
+          })
+          .join('');
+
+        if (els.roadGroup) {
+          const sx = ((currentPos.lng * 10000) % 35) - 17.5;
+          const sy = ((currentPos.lat * 10000) % 35) - 17.5;
+          els.roadGroup.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)})`);
+        }
+
+        const pts = trail.slice(-24).map(([la, ln]) => {
+          const xy = projectToMap({ lat: la, lng: ln });
+          return `${xy.x.toFixed(1)},${xy.y.toFixed(1)}`;
         });
-        document.getElementById('svgPath').setAttribute('points', pts.join(' '));
+        els.trailLine.setAttribute('points', pts.join(' '));
 
-        var sorted = places.map(function (p) {
-          return { name: p.name, lat: p.lat, lng: p.lng, d: distM(pos, p) };
-        }).sort(function (a, b) { return a.d - b.d; });
-
-        var pinHtml = '';
-        var listHtml = '';
-        for (var i = 0; i < sorted.length; i++) {
-          var s = sorted[i];
-          var xy = toXY(s);
-          var nav = 'https://www.google.com/maps/dir/?api=1&origin=' + pos.lat + ',' + pos.lng + '&destination=' + s.lat + ',' + s.lng + '&travelmode=walking';
-          pinHtml += '<circle cx="' + xy.x.toFixed(1) + '" cy="' + xy.y.toFixed(1) + '" r="6" fill="' + (i === 0 ? '#EA4335' : '#2563EB') + '" stroke="#FFF" stroke-width="2" />';
-          pinHtml += '<text x="' + xy.x.toFixed(1) + '" y="' + (xy.y - 9).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0F172A">' + s.name.slice(0, 5) + ' ' + s.d + 'm</text>';
-          listHtml += '<div class="spot"><div><div style="font-weight:800;font-size:13.5px;">' + (i === 0 ? '最近・' : '') + s.name + '</div><div style="font-size:12px;color:#475569;">約 ' + s.d + ' 公尺・步行約 ' + Math.max(1, Math.round(s.d / 75)) + ' 分鐘</div></div><a class="linkbtn b-blue" href="' + nav + '" target="_blank" rel="noopener">導航</a></div>';
-        }
-        document.getElementById('svgPins').innerHTML = pinHtml;
-        document.getElementById('spotBox').innerHTML = listHtml;
-      }
-
-      function renderLogs() {
-        var html = '';
-        for (var i = 0; i < logs.length; i++) {
-          var item = logs[i];
-          html += '<div class="panel"><div style="font-weight:800;">' + item.title + ' <span style="font-size:11px;color:#45718C;">(' + item.t + ')</span></div><div style="color:#475569;margin-top:2px;">' + item.sub + '</div>' + (item.url ? '<div style="margin-top:6px;"><a class="linkbtn b-light" href="' + item.url + '" download="beacon-record.webm">下載錄影檔</a></div>' : '') + '</div>';
-        }
-        document.getElementById('logBox').innerHTML = html;
-      }
-
-      // 分頁按鈕
-      var tabs = document.querySelectorAll('.tab');
-      for (var t = 0; t < tabs.length; t++) {
-        tabs[t].addEventListener('click', function () {
-          var target = this.getAttribute('data-page');
-          for (var k = 0; k < tabs.length; k++) tabs[k].classList.remove('on');
-          this.classList.add('on');
-          var pages = ['pageMap', 'pageCall', 'pageSos', 'pagePref'];
-          for (var p = 0; p < pages.length; p++) {
-            var el = document.getElementById(pages[p]);
-            if (pages[p] === target) el.classList.remove('hide');
-            else el.classList.add('hide');
-          }
-          say('已切換至「' + this.textContent + '」。');
-        });
-      }
-
-      function resetGpsButtonUI(pillText) {
-        var btn = document.getElementById('btnGpsToggle');
-        btn.textContent = '開啟定位權限並追蹤';
-        btn.className = 'btn b-blue';
-        document.getElementById('gpsPill').textContent = pillText || '定位：未開啟';
-      }
-
-      function setActiveTrackingUI() {
-        var btn = document.getElementById('btnGpsToggle');
-        btn.textContent = '關閉定位追蹤';
-        btn.className = 'btn b-red';
-        document.getElementById('gpsPill').textContent = '定位：即時追蹤中';
-      }
-
-      function startGeo() {
-        if (!isSecureOrigin()) {
-          resetGpsButtonUI('定位：需 HTTPS');
-          document.getElementById('gpsInfo').textContent = '目前非 HTTPS 安全連線（協定：' + window.location.protocol + '），瀏覽器可能封鎖定位功能，請改用 HTTPS 網址或 localhost 開啟。';
-          say('目前非 HTTPS 安全連線，無法保證定位正常運作。');
-          return;
+        if (ranked.length > 0) {
+          const nearestXY = projectToMap(ranked[0]);
+          els.guideLine.setAttribute('x1', '210');
+          els.guideLine.setAttribute('y1', '120');
+          els.guideLine.setAttribute('x2', nearestXY.x.toFixed(1));
+          els.guideLine.setAttribute('y2', nearestXY.y.toFixed(1));
         }
 
-        if (!navigator.geolocation) {
-          resetGpsButtonUI('定位：不支援');
-          document.getElementById('gpsInfo').textContent = '此瀏覽器不支援 Geolocation，可使用模擬移動測試。';
-          say('此瀏覽器不支援定位，可使用模擬移動測試。');
-          return;
-        }
-
-        if (watchId !== null) {
-          navigator.geolocation.clearWatch(watchId);
-          watchId = null;
-        }
-
-        trackingRequested = true;
-        hasReceivedFix = false;
-        document.getElementById('gpsPill').textContent = '定位：請求中';
-        document.getElementById('btnGpsToggle').textContent = '關閉定位追蹤';
-        document.getElementById('btnGpsToggle').className = 'btn b-red';
-        document.getElementById('gpsInfo').textContent = '正在透過 watchPosition 請求定位與等待第一筆有效位置...';
-        say('已啟動定位追蹤，等待第一筆有效位置...');
-
-        watchId = navigator.geolocation.watchPosition(
-          function (p) {
-            if (!trackingRequested) return;
-            var firstFix = !hasReceivedFix;
-            hasReceivedFix = true;
-            pos = {
-              lat: p.coords.latitude,
-              lng: p.coords.longitude,
-              src: 'GPS 即時追蹤（誤差約 ' + Math.round(p.coords.accuracy || 0) + 'm）'
-            };
-            path.push([pos.lat, pos.lng]);
-            setActiveTrackingUI();
-            document.getElementById('gpsInfo').textContent = '已收到有效位置並持續即時追蹤中（' + nowStr() + '）。';
-            renderLoc();
-            if (firstFix) {
-              say('已收到第一筆有效位置，進入即時追蹤中。');
-            }
-          },
-          function (err) {
-            if (!trackingRequested) return;
-            var code = err && typeof err.code === 'number' ? err.code : 0;
-            var errMsg = '目前無法取得位置';
-            var pillLabel = '定位：定位失敗';
-            if (code === 1) {
-              errMsg = '定位權限被拒絕';
-              pillLabel = '定位：權限被拒絕';
-            } else if (code === 2) {
-              errMsg = '目前無法取得位置';
-              pillLabel = '定位：無法取得位置';
-            } else if (code === 3) {
-              errMsg = '取得位置逾時';
-              pillLabel = '定位：取得位置逾時';
-            }
-            if (!hasReceivedFix) {
-              resetGpsButtonUI(pillLabel);
-            } else {
-              document.getElementById('gpsPill').textContent = pillLabel;
-            }
-            document.getElementById('gpsInfo').textContent = errMsg + '（錯誤碼 ' + code + '）。';
-            say(errMsg + '。');
-          },
-          { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
-        );
+        els.placeMarkers.innerHTML = ranked
+          .map((s, idx) => {
+            const xy = projectToMap(s);
+            const isNearest = idx === 0;
+            const color = isNearest ? '#EA4335' : '#2563EB';
+            return `
+              <circle cx="${xy.x.toFixed(1)}" cy="${xy.y.toFixed(1)}" r="${isNearest ? 7 : 5.5}" fill="${color}" stroke="#FFFFFF" stroke-width="2" />
+              <text x="${xy.x.toFixed(1)}" y="${(xy.y - 10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">${isNearest ? '最近 ' : ''}${s.name.slice(0, 5)} ${s.dist}m</text>
+            `;
+          })
+          .join('');
       }
 
-      function stopGeo() {
-        trackingRequested = false;
-        hasReceivedFix = false;
+      function clearWatchOnly() {
         if (watchId !== null && navigator.geolocation) {
           navigator.geolocation.clearWatch(watchId);
           watchId = null;
         }
-        resetGpsButtonUI('定位：未開啟');
-        document.getElementById('gpsInfo').textContent = '已停止定位追蹤。';
-        say('已停止定位追蹤。');
       }
 
-      document.getElementById('btnGpsToggle').addEventListener('click', function () {
-        if (trackingRequested || watchId !== null) stopGeo();
-        else startGeo();
-      });
+      function restoreLocationButtonState() {
+        els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
+        els.btnToggleLocation.className = 'btn-primary';
+      }
 
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible' && trackingRequested) {
-          startGeo();
-          say('回到頁面，已重新啟動定位追蹤。');
-        }
-      });
-
-      document.getElementById('btnStep').addEventListener('click', function () {
-        pos = { lat: pos.lat - 0.0002, lng: pos.lng - 0.00025, src: '模擬前進' };
-        path.push([pos.lat, pos.lng]);
-        renderLoc();
-        say('已模擬前進一步並更新附近安全點。');
-      });
-
-      document.getElementById('btnAuto').addEventListener('click', function () {
-        if (autoTimer) {
-          clearInterval(autoTimer);
-          autoTimer = null;
-          this.textContent = '自動模擬走動';
-          say('已停止自動模擬走動。');
+      function applyGeoPosition(pos) {
+        if (!pos || !pos.coords) return;
+        const { latitude, longitude, accuracy } = pos.coords;
+        if (typeof latitude !== 'number' || typeof longitude !== 'number' || Number.isNaN(latitude) || Number.isNaN(longitude)) {
           return;
         }
-        this.textContent = '停止自動走動';
-        say('自動模擬走動已啟動。');
-        autoTimer = setInterval(function () {
-          pos = { lat: pos.lat - 0.00016, lng: pos.lng - 0.0002, src: '自動走動中' };
-          path.push([pos.lat, pos.lng]);
-          renderLoc();
+
+        const isFirstValid = !hasReceivedValidPos;
+        hasReceivedValidPos = true;
+
+        currentPos = {
+          lat: latitude,
+          lng: longitude,
+          accuracy: typeof accuracy === 'number' && accuracy > 0 ? accuracy : 20,
+          source: `GPS 即時定位（精準度約 ${Math.round(typeof accuracy === 'number' && accuracy > 0 ? accuracy : 20)}m）`
+        };
+        trail.push([currentPos.lat, currentPos.lng]);
+        els.gpsBadge.textContent = '定位：即時追蹤中';
+        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+        els.btnToggleLocation.className = 'btn-danger';
+        els.gpsStatusDesc.textContent = '已收到有效定位並持續追蹤移動，附近超商與地圖已同步更新。';
+        syncAllLocationUI();
+
+        if (isFirstValid) {
+          showFeedback('已收到第一筆有效位置，開始即時追蹤中。');
+        }
+      }
+
+      function handleWatchError(err) {
+        const code = err && typeof err.code === 'number' ? err.code : 0;
+
+        if (code === 1) {
+          clearWatchOnly();
+          trackingRequested = false;
+          hasReceivedValidPos = false;
+          restoreLocationButtonState();
+          els.gpsBadge.textContent = '定位：權限被拒絕';
+          els.gpsStatusDesc.textContent = '定位權限被拒絕。請至瀏覽器或手機系統設定允許位置權限後，再重新點擊開啟。';
+          showFeedback('定位權限被拒絕，已停止並清除定位追蹤。');
+          return;
+        }
+
+        if (code === 2) {
+          els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+          els.btnToggleLocation.className = 'btn-danger';
+          if (!hasReceivedValidPos) {
+            els.gpsBadge.textContent = '定位：定位中';
+          }
+          els.gpsStatusDesc.textContent = '目前無法取得位置，系統仍保留追蹤並持續嘗試取得訊號。';
+          showFeedback('目前無法取得位置（已保留追蹤）。');
+          return;
+        }
+
+        if (code === 3) {
+          els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+          els.btnToggleLocation.className = 'btn-danger';
+          if (!hasReceivedValidPos) {
+            els.gpsBadge.textContent = '定位：定位中';
+          }
+          els.gpsStatusDesc.textContent = '取得位置逾時（30 秒內未取得新座標），系統仍保留追蹤並持續監聽。';
+          showFeedback('取得位置逾時（已保留追蹤）。');
+          return;
+        }
+
+        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+        els.btnToggleLocation.className = 'btn-danger';
+        if (!hasReceivedValidPos) {
+          els.gpsBadge.textContent = '定位：定位中';
+        }
+        els.gpsStatusDesc.textContent = `定位發生狀態變化（代碼 ${code}），系統仍保留追蹤。`;
+        showFeedback(`定位追蹤狀態更新（代碼 ${code}）。`);
+      }
+
+      function startLocationTracking() {
+        if (!('geolocation' in navigator)) {
+          clearWatchOnly();
+          trackingRequested = false;
+          hasReceivedValidPos = false;
+          restoreLocationButtonState();
+          els.gpsBadge.textContent = '定位：不支援';
+          els.gpsStatusDesc.textContent = '此瀏覽器不支援 Geolocation，請使用模擬移動按鈕測試。';
+          showFeedback('瀏覽器不支援原生定位，已維持模擬測試功能。');
+          return;
+        }
+
+        const isSecure = Boolean(window.isSecureContext);
+        trackingRequested = true;
+        hasReceivedValidPos = false;
+        clearWatchOnly();
+
+        els.gpsBadge.textContent = '定位：定位中';
+        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+        els.btnToggleLocation.className = 'btn-danger';
+
+        if (!isSecure) {
+          els.gpsStatusDesc.textContent = '提醒：目前頁面不在 HTTPS 安全連線下，瀏覽器可能限制定位權限；仍嘗試啟動 watchPosition 監聽。';
+          showFeedback('目前非 HTTPS 安全連線，正在嘗試啟動定位追蹤。');
+        } else {
+          els.gpsStatusDesc.textContent = '已啟動持續定位追蹤（逾時上限 30 秒），等待第一筆有效位置回傳中...';
+          showFeedback('已啟動定位追蹤，等待第一筆有效位置。');
+        }
+
+        watchId = navigator.geolocation.watchPosition(
+          pos => applyGeoPosition(pos),
+          err => handleWatchError(err),
+          {
+            enableHighAccuracy: true,
+            timeout: 30000,
+            maximumAge: 0
+          }
+        );
+      }
+
+      function stopLocationTracking() {
+        trackingRequested = false;
+        hasReceivedValidPos = false;
+        clearWatchOnly();
+        restoreLocationButtonState();
+        els.gpsBadge.textContent = '定位：已關閉';
+        els.gpsStatusDesc.textContent = '已停止即時定位追蹤，目前保留最後座標與模擬測試功能。';
+        showFeedback('已停止定位追蹤。');
+      }
+
+      els.btnToggleLocation.addEventListener('click', () => {
+        if (trackingRequested || watchId !== null) {
+          stopLocationTracking();
+        } else {
+          startLocationTracking();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && trackingRequested) {
+          startLocationTracking();
+          showFeedback('已回到頁面，正在重新啟動定位追蹤。');
+        }
+      });
+
+      function stepSimulatedMove(dLat, dLng, label) {
+        currentPos = {
+          lat: currentPos.lat + dLat,
+          lng: currentPos.lng + dLng,
+          accuracy: currentPos.accuracy,
+          source: label
+        };
+        trail.push([currentPos.lat, currentPos.lng]);
+        syncAllLocationUI();
+      }
+
+      els.btnStepMove.addEventListener('click', () => {
+        stepSimulatedMove(-0.00022, -0.00028, '手動模擬移動');
+        showFeedback('已模擬前進一步，小地圖與附近超商距離已更新。');
+      });
+
+      els.btnAutoMove.addEventListener('click', () => {
+        if (autoMoveTimer) {
+          clearInterval(autoMoveTimer);
+          autoMoveTimer = null;
+          els.btnAutoMove.textContent = '▶ 自動模擬走動';
+          showFeedback('已停止自動模擬走動。');
+          return;
+        }
+        els.btnAutoMove.textContent = '⏸ 停止自動走動';
+        showFeedback('自動模擬走動已啟動（每 2 秒更新一次）。');
+        autoMoveTimer = setInterval(() => {
+          stepSimulatedMove(-0.00018, -0.00022, '自動模擬走動中');
         }, 2000);
       });
 
-      document.getElementById('btnCopy').addEventListener('click', function () {
-        var txt = pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6) + ' | https://www.google.com/maps/search/?api=1&query=' + pos.lat + ',' + pos.lng;
+      function copyCurrentLocationText(prefixLabel) {
+        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${currentPos.lat},${currentPos.lng}`;
+        const text = `${prefixLabel}座標：${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}\nGoogle 地圖：${gmapUrl}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () { say('已複製座標與地圖連結。'); }, function () { say(txt); });
+          navigator.clipboard.writeText(text).then(
+            () => showFeedback(`已複製${prefixLabel}座標與 Google 地圖連結。`),
+            () => showFeedback(`座標：${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}`)
+          );
         } else {
-          say(txt);
+          showFeedback(`座標：${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}`);
+        }
+      }
+
+      els.btnCopyLocation.addEventListener('click', () => copyCurrentLocationText('目前'));
+      els.btnSharePosition.addEventListener('click', () => {
+        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${currentPos.lat},${currentPos.lng}`;
+        const shareText = `我目前在 ${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}，地圖連結：${gmapUrl}`;
+        if (navigator.share) {
+          navigator.share({ title: 'beacon 緊急位置分享', text: shareText, url: gmapUrl })
+            .then(() => showFeedback('已開啟系統分享位置選單。'))
+            .catch(() => copyCurrentLocationText('緊急分享'));
+        } else {
+          copyCurrentLocationText('緊急分享');
         }
       });
 
       // 假通話
-      document.getElementById('bufRange').addEventListener('input', function () {
-        document.getElementById('bufVal').textContent = this.value;
-        say('回答緩衝已設為 ' + this.value + ' 秒。');
+      els.bufferRange.addEventListener('input', () => {
+        els.bufferSecLabel.textContent = els.bufferRange.value;
+        showFeedback(`已將回答間隔緩衝調整為 ${els.bufferRange.value} 秒。`);
       });
 
-      document.getElementById('audioPick').addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0];
-        if (!f) return;
-        customAudio = new Audio(URL.createObjectURL(f));
-        say('已載入音檔：' + f.name);
+      els.customAudioInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+        customAudioUrl = URL.createObjectURL(file);
+        customAudioPlayer = new Audio(customAudioUrl);
+        showFeedback(`已載入自訂音檔：${file.name}`);
       });
 
-      function runCallLine(msg) {
-        var sec = Number(document.getElementById('bufRange').value || 4);
-        var role = document.getElementById('roleSel').value;
-        if (bufTimer) clearInterval(bufTimer);
-        document.getElementById('callStatusBox').textContent = '【' + role + '】' + msg + '（緩衝 ' + sec + ' 秒）';
-        if (customAudio) {
-          customAudio.currentTime = 0;
-          customAudio.play().catch(function () {});
+      function speakLine(text) {
+        if (customAudioPlayer) {
+          customAudioPlayer.currentTime = 0;
+          customAudioPlayer.play().catch(() => {});
         }
-        if (cfg.tts && window.speechSynthesis) {
+        if (prefs.ttsEnabled && 'speechSynthesis' in window) {
           try {
             window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(msg);
-            u.lang = 'zh-TW';
-            window.speechSynthesis.speak(u);
-          } catch (e) {}
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'zh-TW';
+            window.speechSynthesis.speak(utter);
+          } catch (_) {}
         }
-        bufTimer = setInterval(function () {
-          sec -= 1;
-          if (sec <= 0) {
-            clearInterval(bufTimer);
-            bufTimer = null;
+      }
+
+      function startBufferCountdown(lineText) {
+        if (bufferTimer) clearInterval(bufferTimer);
+        remainingBuffer = Number(els.bufferRange.value || 4);
+        els.callCountdown.textContent = `緩衝倒數：${remainingBuffer}s`;
+        els.callDialogue.textContent = `【${els.callerRole.value}】：${lineText}`;
+        speakLine(lineText);
+
+        bufferTimer = setInterval(() => {
+          remainingBuffer -= 1;
+          if (remainingBuffer <= 0) {
+            clearInterval(bufferTimer);
+            bufferTimer = null;
+            els.callCountdown.textContent = '緩衝完成・可應答';
+          } else {
+            els.callCountdown.textContent = `緩衝倒數：${remainingBuffer}s`;
           }
         }, 1000);
       }
 
-      document.getElementById('btnCallStart').addEventListener('click', function () {
-        runCallLine('喂？妳走到哪裡了？我一直看著妳，慢慢走喔。');
-        say('假通話已開始。');
+      els.btnStartFakeCall.addEventListener('click', () => {
+        callActive = true;
+        els.callStateLabel.textContent = '通話中';
+        els.callMeta.textContent = `來電對象：${els.callerRole.value}（聯絡人：${prefs.contactName}）`;
+        startBufferCountdown('喂？妳現在走到哪裡了？我一直看著妳的位置，慢慢走沒關係。');
+        showFeedback(`已開始與「${els.callerRole.value}」的模擬假通話。`);
       });
 
-      document.getElementById('btnCallReply').addEventListener('click', function () {
-        runCallLine('好，我知道妳在 ' + pos.lat.toFixed(4) + ', ' + pos.lng.toFixed(4) + ' 附近，我陪妳講電話。');
-        say('已觸發應答。');
-      });
-
-      document.getElementById('btnCallStop').addEventListener('click', function () {
-        if (bufTimer) clearInterval(bufTimer);
-        if (window.speechSynthesis) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
+      els.btnQuickReply.addEventListener('click', () => {
+        if (!callActive) {
+          callActive = true;
+          els.callStateLabel.textContent = '通話中';
+          els.callMeta.textContent = `來電對象：${els.callerRole.value}`;
         }
-        document.getElementById('callStatusBox').textContent = '假通話已結束。';
-        say('已結束假通話。');
+        startBufferCountdown(`收到，我看到妳目前在 ${currentPos.lat.toFixed(4)}, ${currentPos.lng.toFixed(4)} 附近，我繼續陪妳講電話。`);
+        showFeedback('已觸發擬真應答與緩衝倒數。');
       });
 
-      // 緊急通訊與錄影
-      document.getElementById('linkTel').addEventListener('click', function () {
-        say('正在開啟撥號介面。');
-      });
-      document.getElementById('linkSms').addEventListener('click', function () {
-        say('正在開啟簡訊介面並帶入定位。');
-      });
-      document.getElementById('btnShareLoc').addEventListener('click', function () {
-        var gmap = 'https://www.google.com/maps/search/?api=1&query=' + pos.lat + ',' + pos.lng;
-        if (navigator.share) {
-          navigator.share({ title: 'beacon 位置', text: pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6), url: gmap })
-            .then(function () { say('已開啟分享選單。'); })
-            .catch(function () { say('地圖連結：' + gmap); });
-        } else {
-          say('地圖連結：' + gmap);
+      els.btnEndFakeCall.addEventListener('click', () => {
+        callActive = false;
+        if (bufferTimer) {
+          clearInterval(bufferTimer);
+          bufferTimer = null;
         }
-      });
-      document.getElementById('btnLogSos').addEventListener('click', function () {
-        logs.unshift({ t: nowStr(), title: '緊急事件紀錄', sub: pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6), url: '' });
-        renderLogs();
-        say('已記錄緊急事件。');
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        els.callStateLabel.textContent = '已結束';
+        els.callMeta.textContent = '通話已掛斷';
+        els.callCountdown.textContent = '緩衝倒數：--';
+        els.callDialogue.textContent = '模擬假通話已結束。需要時可隨時重新發起。';
+        showFeedback('已結束模擬假通話。');
       });
 
-      function openCam() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          document.getElementById('camTip').textContent = '目前瀏覽器或環境不支援 getUserMedia 相機存取。';
-          return Promise.resolve(null);
-        }
-        if (streamObj) return Promise.resolve(streamObj);
-        return navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function (s) {
-          streamObj = s;
-          var v = document.getElementById('vidBox');
-          v.srcObject = s;
-          v.style.display = 'block';
-          document.getElementById('camTip').textContent = '鏡頭已開啟。';
-          return s;
-        }).catch(function (err) {
-          document.getElementById('camTip').textContent = '無法開啟鏡頭（' + (err && err.name ? err.name : '權限未允許或無鏡頭') + '）。';
-          return null;
-        });
+      // 緊急存證
+      function renderLogs() {
+        els.evidenceList.innerHTML = evidenceLogs
+          .map(item => {
+            const dlHtml = item.downloadUrl
+              ? `<a class="btn-link btn-soft" href="${item.downloadUrl}" download="${item.fileName || 'beacon-evidence.webm'}" style="padding:6px 10px;font-size:12px;">⬇️ 下載存證檔</a>`
+              : '';
+            return `
+              <div class="log-item">
+                <div class="log-top">
+                  <div>
+                    <div style="font-weight:800;">${item.title}</div>
+                    <div style="color:var(--muted);">${item.detail}</div>
+                  </div>
+                  <span style="font-size:11px;color:var(--beacon-blue-dark);white-space:nowrap;">${item.time}</span>
+                </div>
+                ${dlHtml ? `<div>${dlHtml}</div>` : ''}
+              </div>
+            `;
+          })
+          .join('');
       }
 
-      document.getElementById('btnCamOpen').addEventListener('click', function () {
-        openCam().then(function (s) { say(s ? '鏡頭預覽已開啟。' : '鏡頭未開啟，請檢查權限或 HTTPS 環境。'); });
+      els.btnCallEmergency.addEventListener('click', () => {
+        const dialNum = (prefs.contactPhone || '').trim() || '110';
+        showFeedback(`已準備撥打緊急電話 ${dialNum}（${prefs.contactName}）。`);
       });
 
-      document.getElementById('btnRecStart').addEventListener('click', function () {
-        if (recording) {
-          say('已經在錄影中。');
-          return;
-        }
-        recSeq += 1;
-        openCam().then(function (s) {
-          recording = true;
-          chunks = [];
-          if (s && window.MediaRecorder) {
-            try {
-              recorder = new MediaRecorder(s);
-              recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-              recorder.onstop = function () {
-                var blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
-                var url = URL.createObjectURL(blob);
-                logs.unshift({ t: nowStr(), title: '存證錄影 #' + recSeq + ' 已完成', sub: '位置 ' + pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5), url: url });
-                renderLogs();
-              };
-              recorder.start();
-              say('開始真實錄影 #' + recSeq + '。');
-              return;
-            } catch (e) {}
-          }
-          logs.unshift({ t: nowStr(), title: '存證紀錄 #' + recSeq + '（無實體鏡頭串流）', sub: '位置 ' + pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5), url: '' });
-          renderLogs();
-          say('已開始存證紀錄 #' + recSeq + '。');
+      els.btnSmsEmergency.addEventListener('click', () => {
+        showFeedback(`已產生含座標 ${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)} 的緊急簡訊。`);
+      });
+
+      els.btnTriggerSos.addEventListener('click', () => {
+        const ts = nowTimeStr();
+        const coordStr = `${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}`;
+        evidenceLogs.unshift({
+          id: 'sos-' + Date.now(),
+          time: ts,
+          title: `🚨 緊急事件標記（聯絡人：${prefs.contactName}）`,
+          detail: `座標 ${coordStr}・${currentPos.source}`,
+          downloadUrl: null,
+          fileName: null
         });
+        renderLogs();
+        showFeedback(`已記錄緊急事件與座標（${ts}）。`);
       });
 
-      document.getElementById('btnRecStop').addEventListener('click', function () {
-        if (!recording) {
-          say('目前沒有進行中的錄影。');
+      async function openCameraPreview() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          els.camPlaceholder.textContent = '此瀏覽器或目前頁面環境不支援相機／麥克風 API，已保留存證紀錄功能。';
+          showFeedback('目前環境不支援直接開鏡頭，仍可記錄存證事件。');
+          return null;
+        }
+        if (mediaStream) {
+          els.camPreview.srcObject = mediaStream;
+          els.camPlaceholder.classList.add('hidden');
+          return mediaStream;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: true
+          });
+          mediaStream = stream;
+          els.camPreview.srcObject = stream;
+          els.camPlaceholder.classList.add('hidden');
+          showFeedback('已開啟鏡頭預覽與麥克風。');
+          return stream;
+        } catch (err) {
+          els.camPlaceholder.textContent = `無法開啟鏡頭（${err && err.name ? err.name : '權限未允許或無裝置'}）。請確認 HTTPS 網址與相機權限；系統仍可記錄存證事件。`;
+          showFeedback('鏡頭權限未開啟或無可用鏡頭，已切換為紀錄模式。');
+          return null;
+        }
+      }
+
+      els.btnOpenCamera.addEventListener('click', () => {
+        openCameraPreview();
+      });
+
+      els.btnStartRecord.addEventListener('click', async () => {
+        if (isRecording) {
+          showFeedback('目前已在錄影存證中。');
           return;
         }
-        recording = false;
-        if (recorder && recorder.state !== 'inactive') {
-          recorder.stop();
-        }
-        if (streamObj) {
-          var tracks = streamObj.getTracks();
-          for (var i = 0; i < tracks.length; i++) tracks[i].stop();
-          streamObj = null;
-          document.getElementById('vidBox').style.display = 'none';
-          document.getElementById('camTip').textContent = '已停止錄影並關閉鏡頭。';
-        }
-        say('已停止錄影。');
-      });
+        recCounter += 1;
+        const ts = nowTimeStr();
+        const stream = await openCameraPreview();
 
-      document.getElementById('btnClearLog').addEventListener('click', function () {
-        logs = [{ t: nowStr(), title: '紀錄已清空', sub: '系統待命中', url: '' }];
+        if (stream && typeof MediaRecorder !== 'undefined') {
+          try {
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = ev => {
+              if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+            };
+            mediaRecorder.onstop = () => {
+              const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+              const url = URL.createObjectURL(blob);
+              const fileName = `beacon-rec-${recCounter}.webm`;
+              evidenceLogs.unshift({
+                id: 'rec-saved-' + Date.now(),
+                time: nowTimeStr(),
+                title: `✅ 存證錄影 #${recCounter} 已完成並可下載`,
+                detail: `座標 ${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}・檔案大小約 ${Math.max(1, Math.round(blob.size / 1024))} KB`,
+                downloadUrl: url,
+                fileName
+              });
+              renderLogs();
+            };
+            mediaRecorder.start();
+            isRecording = true;
+            els.recStateLabel.textContent = `錄影中 #${recCounter}`;
+            showFeedback(`已開始真實錄影存證 #${recCounter}，按「停止並儲存」可下載檔案。`);
+            return;
+          } catch (_) {
+            // 若 MediaRecorder 失敗則改為紀錄模式
+          }
+        }
+
+        isRecording = true;
+        els.recStateLabel.textContent = `紀錄中 #${recCounter}`;
+        evidenceLogs.unshift({
+          id: 'rec-sim-' + Date.now(),
+          time: ts,
+          title: `⏺️ 開始存證紀錄 #${recCounter}（未啟用實體鏡頭串流）`,
+          detail: `座標 ${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}`,
+          downloadUrl: null,
+          fileName: null
+        });
         renderLogs();
-        say('已清空紀錄。');
+        showFeedback(`已開始存證紀錄 #${recCounter}。`);
       });
 
-      // 設定
-      document.getElementById('btnSaveSet').addEventListener('click', function () {
-        cfg.name = (document.getElementById('inName').value || '').trim() || '緊急聯絡人';
-        cfg.phone = (document.getElementById('inPhone').value || '').trim();
-        cfg.tts = document.getElementById('selTts').value === 'on';
-        refreshLinks();
-        say('已儲存設定。');
+      els.btnStopRecord.addEventListener('click', () => {
+        if (!isRecording) {
+          showFeedback('目前沒有進行中的錄影存證。');
+          return;
+        }
+        isRecording = false;
+        els.recStateLabel.textContent = '已停止';
+
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+          showFeedback(`已停止錄影 #${recCounter}，正在產生存證檔案。`);
+        } else {
+          evidenceLogs.unshift({
+            id: 'rec-stop-' + Date.now(),
+            time: nowTimeStr(),
+            title: `⏹️ 停止存證紀錄 #${recCounter}`,
+            detail: `座標 ${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}`,
+            downloadUrl: null,
+            fileName: null
+          });
+          renderLogs();
+          showFeedback(`已停止存證紀錄 #${recCounter}。`);
+        }
+
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+          els.camPreview.srcObject = null;
+          els.camPlaceholder.classList.remove('hidden');
+          els.camPlaceholder.textContent = '錄影已停止並釋放鏡頭。需要時可再次點擊「開啟鏡頭預覽」或「開始錄影存證」。';
+        }
       });
 
-      document.getElementById('btnResetSet').addEventListener('click', function () {
-        cfg = { name: '緊急聯絡人', phone: '', tts: true };
-        document.getElementById('inName').value = cfg.name;
-        document.getElementById('inPhone').value = '';
-        document.getElementById('selTts').value = 'on';
-        refreshLinks();
-        say('已恢復預設設定。');
+      els.btnClearLogs.addEventListener('click', () => {
+        evidenceLogs.length = 0;
+        evidenceLogs.push({
+          id: 'cleared-' + Date.now(),
+          time: nowTimeStr(),
+          title: '存證與事件紀錄已清空',
+          detail: '可隨時使用緊急通訊按鈕或錄影存證功能',
+          downloadUrl: null,
+          fileName: null
+        });
+        renderLogs();
+        showFeedback('已清除紀錄。');
       });
 
-      renderLoc();
+      // 個人化設定
+      els.btnSavePref.addEventListener('click', () => {
+        prefs.contactName = (els.contactNameInput.value || '').trim() || '緊急聯絡人';
+        prefs.contactPhone = (els.contactPhoneInput.value || '').trim();
+        prefs.ttsEnabled = els.ttsEnabledSelect.value === 'on';
+        updateEmergencyLinks();
+        showFeedback(
+          `已儲存設定：聯絡人「${prefs.contactName}」${prefs.contactPhone ? `（${prefs.contactPhone}）` : '（未填電話，撥號預設 110）'}，語音播報${prefs.ttsEnabled ? '開啟' : '關閉'}。`
+        );
+      });
+
+      els.btnResetPref.addEventListener('click', () => {
+        prefs = { contactName: '緊急聯絡人', contactPhone: '', ttsEnabled: true };
+        els.contactNameInput.value = prefs.contactName;
+        els.contactPhoneInput.value = '';
+        els.ttsEnabledSelect.value = 'on';
+        updateEmergencyLinks();
+        showFeedback('已恢復預設設定。');
+      });
+
+      updateEmergencyLinks();
+      syncAllLocationUI();
       renderLogs();
     })();
   </script>
