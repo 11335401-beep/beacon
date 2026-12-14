@@ -4,15 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>beacon 安心回家｜夜歸安全守護</title>
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    crossorigin=""
-  />
   <style>
     :root {
       --beacon-blue: #6495B3;
-      --beacon-blue-dark: #48748F;
+      --beacon-blue-dark: #45718C;
       --beacon-blue-soft: #EBF3F8;
       --beacon-yellow: #FFDD00;
       --beacon-yellow-soft: #FFFBEB;
@@ -22,20 +17,24 @@
       --muted: #475569;
       --border: #DCE7EE;
       --danger: #DC2626;
-      --success: #15803D;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #F4F8FB !important;
+      color: #0F172A !important;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px 14px 36px;
       line-height: 1.5;
+    }
+
+    body {
+      padding: 14px 14px 36px;
     }
 
     .app {
@@ -46,11 +45,11 @@
     }
 
     .card {
-      background: var(--card);
+      background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
     }
 
     .hero {
@@ -72,13 +71,13 @@
 
     .hero-sub {
       font-size: 12.5px;
-      opacity: 0.94;
+      opacity: 0.95;
       margin-top: 2px;
     }
 
     .badge {
       background: var(--beacon-yellow);
-      color: var(--text);
+      color: #0F172A;
       font-weight: 800;
       font-size: 12px;
       padding: 6px 11px;
@@ -104,13 +103,11 @@
       padding: 9px 6px;
       border-radius: 10px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .tab-btn.active {
       background: var(--beacon-blue);
       color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(72, 116, 143, 0.25);
     }
 
     .section-title {
@@ -149,7 +146,6 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
     button:active, a.btn-link:active {
@@ -163,7 +159,7 @@
 
     .btn-yellow {
       background: var(--beacon-yellow);
-      color: var(--text);
+      color: #0F172A;
     }
 
     .btn-soft {
@@ -177,7 +173,7 @@
     }
 
     .feedback-bar {
-      margin-top: 10px;
+      margin-top: 2px;
       padding: 9px 12px;
       border-radius: 10px;
       background: var(--beacon-yellow-soft);
@@ -200,53 +196,23 @@
       font-weight: 800;
       font-size: 14px;
       margin-top: 4px;
-      color: var(--text);
+      color: #0F172A;
     }
 
-    #mapBox {
+    .minimap-wrap {
       width: 100%;
-      height: 250px;
+      height: 240px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
       margin-top: 10px;
-      background: #E8F2F8;
-      position: relative;
-      z-index: 1;
+      background: #EBF4F9;
     }
 
-    .fallback-svg {
+    svg.minimap {
       width: 100%;
       height: 100%;
-      display: none;
-    }
-
-    .user-dot {
-      width: 18px;
-      height: 18px;
-      background: #1A73E8;
-      border: 3px solid #FFFFFF;
-      border-radius: 999px;
-      box-shadow: 0 0 0 6px rgba(26, 115, 232, 0.24);
-    }
-
-    .spot-tag {
-      padding: 3px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #FFFFFF;
-      border: 2px solid #FFFFFF;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
-    }
-
-    .spot-tag.nearest {
-      background: #EA4335;
-    }
-
-    .spot-tag.other {
-      background: #2563EB;
+      display: block;
     }
 
     .spot-list {
@@ -281,7 +247,7 @@
       margin-top: 10px;
       padding: 14px;
       border-radius: 14px;
-      background: #0F172A;
+      background: #1E293B;
       color: #F8FAFC;
     }
 
@@ -289,7 +255,7 @@
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       font-size: 13.5px;
       min-height: 46px;
     }
@@ -316,7 +282,7 @@
       border: 1px solid #CBD5E1;
       font-size: 13.5px;
       background: #FFFFFF;
-      color: var(--text);
+      color: #0F172A;
     }
 
     .log-list {
@@ -344,7 +310,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- 頂部燈塔品牌列 -->
     <div class="card hero">
       <div>
         <div class="hero-title">🗼 beacon 安心回家</div>
@@ -353,7 +318,6 @@
       <span class="badge" id="gpsBadge">定位：未開啟</span>
     </div>
 
-    <!-- 功能分頁列 -->
     <div class="nav-tabs" role="tablist">
       <button type="button" class="tab-btn active" data-tab="mapTab">🗺️ 定位與地圖</button>
       <button type="button" class="tab-btn" data-tab="callTab">📞 假通話</button>
@@ -361,10 +325,9 @@
       <button type="button" class="tab-btn" data-tab="prefTab">⚙️ 設定</button>
     </div>
 
-    <!-- 全域按鈕即時回饋列 -->
     <div class="feedback-bar" id="feedbackBar">系統已就緒：點擊任一按鈕皆會提供即時狀態回饋。</div>
 
-    <!-- 1. 定位與地圖分頁 -->
+    <!-- 1. 定位與地圖 -->
     <section id="mapTab" class="card">
       <div class="section-title">
         <span>即時定位權限與安全點</span>
@@ -382,18 +345,38 @@
         <div class="coord-line" id="coordDisplay">座標：25.014300, 121.467200（預設示範點）</div>
       </div>
 
-      <div id="mapBox">
-        <div id="leafletContainer" style="width: 100%; height: 100%;"></div>
-        <svg class="fallback-svg" id="fallbackSvg" viewBox="0 0 420 250">
-          <rect x="0" y="0" width="420" height="250" fill="#EDF4F8" />
-          <line x1="0" y1="85" x2="420" y2="85" stroke="#CBD5E1" stroke-width="5" />
-          <line x1="0" y1="168" x2="420" y2="168" stroke="#CBD5E1" stroke-width="5" />
-          <line x1="140" y1="0" x2="140" y2="250" stroke="#CBD5E1" stroke-width="5" />
-          <line x1="280" y1="0" x2="280" y2="250" stroke="#CBD5E1" stroke-width="5" />
-          <polyline id="svgTrail" fill="none" stroke="#1A73E8" stroke-width="3" stroke-dasharray="4 4" points="" />
-          <g id="svgSpots"></g>
-          <circle cx="210" cy="125" r="8" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5" />
-          <text x="210" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">目前位置</text>
+      <div class="minimap-wrap">
+        <svg class="minimap" id="minimap" viewBox="0 0 420 240" aria-label="即時位置小地圖">
+          <defs>
+            <pattern id="cityGrid" width="70" height="70" patternUnits="userSpaceOnUse">
+              <rect width="70" height="70" fill="#EBF4F9" />
+              <rect x="6" y="6" width="58" height="58" rx="6" fill="#F7FBFE" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="420" height="240" fill="url(#cityGrid)" />
+          <rect x="20" y="18" width="76" height="40" rx="7" fill="#D1EAD0" />
+          <text x="58" y="42" text-anchor="middle" font-size="9.5" font-weight="700" fill="#276749">鄰里綠地</text>
+          <rect x="318" y="176" width="82" height="44" rx="7" fill="#D1EAD0" />
+          <text x="359" y="201" text-anchor="middle" font-size="9.5" font-weight="700" fill="#276749">安全公園</text>
+
+          <g id="roadGroup" stroke-linecap="round">
+            <line x1="0" y1="68" x2="420" y2="68" stroke="#FFFFFF" stroke-width="7" />
+            <line x1="0" y1="120" x2="420" y2="120" stroke="#FFF3C4" stroke-width="10" />
+            <line x1="0" y1="120" x2="420" y2="120" stroke="#D6C285" stroke-width="10" stroke-opacity="0.45" />
+            <line x1="0" y1="182" x2="420" y2="182" stroke="#FFFFFF" stroke-width="7" />
+            <line x1="125" y1="0" x2="125" y2="240" stroke="#FFFFFF" stroke-width="7" />
+            <line x1="210" y1="0" x2="210" y2="240" stroke="#FFF3C4" stroke-width="9" />
+            <line x1="315" y1="0" x2="315" y2="240" stroke="#FFFFFF" stroke-width="7" />
+          </g>
+
+          <line id="guideLine" x1="210" y1="120" x2="210" y2="120" stroke="#1A73E8" stroke-width="2.5" stroke-dasharray="5 4" />
+          <polyline id="trailLine" fill="none" stroke="#1A73E8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="" />
+          <g id="placeMarkers"></g>
+
+          <circle cx="210" cy="120" r="15" fill="#4285F4" opacity="0.22" />
+          <circle cx="210" cy="120" r="8" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5" />
+          <rect x="174" y="83" width="72" height="19" rx="9" fill="#0F172A" />
+          <text x="210" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">目前位置</text>
         </svg>
       </div>
 
@@ -407,34 +390,4 @@
       <div class="spot-list" id="spotList"></div>
     </section>
 
-    <!-- 2. 擬真假通話分頁 -->
-    <section id="callTab" class="card hidden">
-      <div class="section-title">
-        <span>AI 擬真假通話陪伴</span>
-        <span style="font-size: 12px; color: var(--beacon-blue-dark);" id="callStateLabel">待機中</span>
-      </div>
-      <p class="hint">模擬接聽親友或家人來電，可調整回答間隔緩衝時間，並搭配語音播報或自訂音檔。</p>
-
-      <div class="field-grid">
-        <label class="field-label">
-          來電角色設定
-          <select id="callerRole">
-            <option value="家人（媽媽）">家人（媽媽）— 正在等妳回家</option>
-            <option value="室友／同學">室友／同學 — 正在樓下確認位置</option>
-            <option value="伴侶／親友">伴侶／親友 — 保持通話陪妳走完這段路</option>
-          </select>
-        </label>
-
-        <label class="field-label">
-          回答間隔緩衝時間：<span id="bufferSecLabel">4</span> 秒
-          <input type="range" id="bufferRange" min="2" max="10" step="1" value="4" />
-        </label>
-
-        <label class="field-label">
-          自訂來電／回應音檔（選填，支援 MP3 / WAV / M4A）
-          <input type="file" id="customAudioInput" accept="audio/*" />
-        </label>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn-primary" id="
+    <!-- 2. 擬真假通話 -->
