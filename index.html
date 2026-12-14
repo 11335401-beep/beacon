@@ -250,19 +250,55 @@
 
     .call-box {
       margin-top: 10px;
-      padding: 14px;
-      border-radius: 14px;
-      background: #1E293B;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, #0F172A, #1E293B);
       color: #F8FAFC;
+      border: 1px solid #334155;
+    }
+
+    .call-screen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .call-caller-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .call-timer-pill {
+      background: rgba(255, 221, 0, 0.18);
+      color: #FFDD00;
+      border: 1px solid rgba(255, 221, 0, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     .call-bubble {
-      margin-top: 10px;
-      padding: 10px 12px;
+      margin-top: 12px;
+      padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.1);
-      font-size: 13.5px;
-      min-height: 46px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+      min-height: 54px;
+    }
+
+    .call-sub-info {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: #CBD5E1;
     }
 
     .field-grid {
@@ -350,7 +386,7 @@
     <div class="card hero">
       <div>
         <div class="hero-title">🗼 beacon 安心回家</div>
-        <div class="hero-sub">即時定位追蹤・附近安全點・擬真假通話・緊急通訊與錄影存證</div>
+        <div class="hero-sub">即時定位追蹤・附近安全點・擬真假通話・緊急存證</div>
       </div>
       <span class="badge" id="gpsBadge">定位：未開啟</span>
     </div>
@@ -380,8 +416,8 @@
       </div>
 
       <div class="status-panel">
-        <div id="gpsStatusDesc">目前尚未啟動真實定位，初始定位位於台北市立松山高級中學；您也可使用下方模擬移動測試同步效果。</div>
-        <div class="coord-line" id="coordDisplay">座標：25.043611, 121.565556（台北市立松山高級中學・預設初始點）</div>
+        <div id="gpsStatusDesc">目前尚未啟動真實定位，初始定位設定在台北市立松山高級中學；您也可使用下方模擬移動測試同步效果。</div>
+        <div class="coord-line" id="coordDisplay">座標：25.043611, 121.565556（台北市立松山高級中學・初始定位）</div>
       </div>
 
       <div class="minimap-wrap">
@@ -425,7 +461,7 @@
         <button type="button" class="btn-soft" id="btnCopyLocation">📋 複製座標與地圖連結</button>
       </div>
 
-      <div style="margin-top: 14px; font-weight: 800; font-size: 14.5px;">附近最近超商、捷運站與派出所</div>
+      <div style="margin-top: 14px; font-weight: 800; font-size: 14.5px;">附近超商、捷運站與派出所</div>
       <div class="spot-list" id="spotList"></div>
     </section>
 
@@ -435,7 +471,7 @@
         <span>AI 擬真假通話陪伴</span>
         <span style="font-size: 12px; color: var(--beacon-blue-dark);" id="callStateLabel">待機中</span>
       </div>
-      <p class="hint">模擬接聽親友或家人來電，可調整回答間隔緩衝時間，並搭配語音播報或自訂音檔。</p>
+      <p class="hint">模擬接聽親友或家人來電，可隨時增加 5 秒停頓間隔，時間到或按「選擇下一句對話」即跳下一句。</p>
 
       <div class="field-grid">
         <label class="field-label">
@@ -448,8 +484,8 @@
         </label>
 
         <label class="field-label">
-          回答間隔緩衝時間：<span id="bufferSecLabel">4</span> 秒
-          <input type="range" id="bufferRange" min="2" max="10" step="1" value="4" />
+          預設回答停頓間隔時間：<span id="bufferSecLabel">5</span> 秒
+          <input type="range" id="bufferRange" min="2" max="15" step="1" value="5" />
         </label>
 
         <label class="field-label">
@@ -460,16 +496,27 @@
 
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btnStartFakeCall">📲 開始模擬來電</button>
-        <button type="button" class="btn-yellow" id="btnQuickReply">💬 觸發「我在超商附近」應答</button>
-        <button type="button" class="btn-soft" id="btnEndFakeCall">📴 結束通話</button>
+        <button type="button" class="btn-yellow" id="btnAdd5Sec">+5 秒間隔時間</button>
+        <button type="button" class="btn-soft" id="btnNextLine">⏭️ 選擇下一句對話</button>
+        <button type="button" class="btn-danger" id="btnEndFakeCall">📴 結束通話</button>
       </div>
 
-      <div class="call-box">
-        <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#CBD5E1;">
-          <span id="callMeta">尚未開始通話</span>
-          <span id="callCountdown">緩衝倒數：--</span>
+      <!-- 假通話介面 -->
+      <div class="call-box" id="fakeCallScreen">
+        <div class="call-screen-header">
+          <div>
+            <div class="call-caller-title" id="callCallerHeading">未接通模擬來電</div>
+            <div style="font-size:12px; color:#94A3B8;" id="callMeta">尚未開始通話</div>
+          </div>
+          <span class="call-timer-pill" id="callCountdown">停頓倒數：--</span>
         </div>
-        <div class="call-bubble" id="callDialogue">按下「開始模擬來電」後，系統會依設定角色與緩衝時間產生對話提示與語音播報。</div>
+
+        <div class="call-bubble" id="callDialogue">按下「開始模擬來電」後，假通話介面將開始播放對話，並在停頓間隔結束或按下「選擇下一句對話」後自動切換下一句。</div>
+
+        <div class="call-sub-info">
+          <span id="callLineProgress">對話進度：0 / 0</span>
+          <span id="callDurationLabel">通話時長：00:00</span>
+        </div>
       </div>
     </section>
 
@@ -481,7 +528,6 @@
       </div>
       <p class="hint">可一鍵撥打緊急聯絡人、發送含座標簡訊，並開啟鏡頭錄影存證（需 HTTPS 網址與相機／麥克風權限）。</p>
 
-      <!-- 緊急通訊區 -->
       <div class="status-panel" id="sosBanner">
         <strong>緊急通訊目標：</strong><span id="sosTargetSummary">緊急聯絡人（尚未設定電話）</span><br/>
         <span style="font-size:12px; color:var(--muted);">按下撥號或簡訊會帶入目前座標與 Google 地圖連結。</span>
@@ -494,7 +540,6 @@
         <button type="button" class="btn-primary" id="btnTriggerSos">🚨 記錄緊急事件</button>
       </div>
 
-      <!-- 錄影存證區 -->
       <div style="margin-top: 14px; font-weight: 800; font-size: 14.5px;">現場錄影存證（相機 + 麥克風）</div>
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btnOpenCamera">📷 開啟鏡頭預覽</button>
@@ -550,24 +595,50 @@
 
   <script>
     (function () {
-      // 初始定位設定在台北市立松山高級中學（25.043611°N, 121.565556°E）
-      const DEFAULT_SCHOOL_POS = {
+      // 台北市立松山高級中學初始座標（25.043611°N, 121.565556°E）
+      const SONGSHAN_HS = {
         lat: 25.043611,
         lng: 121.565556,
         accuracy: 25,
-        source: '台北市立松山高級中學・預設初始點'
+        source: '台北市立松山高級中學・初始定位'
       };
 
-      let currentPos = { ...DEFAULT_SCHOOL_POS };
+      let currentPos = { ...SONGSHAN_HS };
       let trail = [[currentPos.lat, currentPos.lng]];
       let watchId = null;
-      let isTrackingActive = false;
-      let hasReceivedLiveFix = false;
+      let isTrackingRequested = false;
+      let hasReceivedFirstFix = false;
       let autoMoveTimer = null;
 
+      // 假通話狀態與台詞庫
+      const callScriptBank = {
+        '家人（媽媽）': [
+          '喂？妳現在走到哪裡了？我一直看著妳的位置，慢慢走沒關係。',
+          '前面如果有超商或捷運站，靠著燈亮的地方走，不要急。',
+          '妳現在附近是不是有超商或派出所？我先在線上陪妳，到了跟我說一聲。',
+          '快到家了嗎？我一直在等妳，有什麼狀況隨時跟我講。'
+        ],
+        '室友／同學': [
+          '喂～妳現在在松山高中附近還是已經往捷運站走了？我開著通話陪妳。',
+          '我剛剛幫妳看了一下附近路線，前面有超商跟站牌可以留意一下。',
+          '妳走到哪個路口了？不用掛電話，我一直在線上聽妳說話。',
+          '快到了就傳訊或直接跟我說一聲，我陪妳走到安全的地方。'
+        ],
+        '伴侶／親友': [
+          '喂，我接到了。妳現在位置多少？我陪妳講著電話走完這段路。',
+          '晚上走路放慢腳步就好，旁邊有亮燈的店家或安全點都可以靠過去。',
+          '我一直都在線上，妳想講什麼都可以，不用覺得麻煩。',
+          '走到安全或明亮的地方了嗎？我繼續陪妳直到妳安心為止。'
+        ]
+      };
+
       let callActive = false;
-      let bufferTimer = null;
-      let remainingBuffer = 0;
+      let currentLines = callScriptBank['家人（媽媽）'];
+      let currentLineIndex = 0;
+      let stepTimer = null;
+      let callClockTimer = null;
+      let callElapsedSec = 0;
+      let remainingPauseSec = 0;
       let customAudioUrl = null;
       let customAudioPlayer = null;
 
@@ -595,14 +666,14 @@
         ttsEnabled: true
       };
 
-      // 包含超商、捷運站與派出所的安全點清單（以松山高中周邊為主）
+      // 整合超商、捷運站與派出所清單（含松山高中周邊與既有測試點）
       const safePlaces = [
-        { name: '7-ELEVEN 松高門市', kind: '超商', lat: 25.04285, lng: 121.56512 },
-        { name: '全家 FamilyMart 松山高中店', kind: '超商', lat: 25.04432, lng: 121.56645 },
-        { name: '捷運永春站 4 號出口', kind: '捷運站', lat: 25.04082, lng: 121.57625 },
-        { name: '捷運市政府站 1 號出口', kind: '捷運站', lat: 25.04117, lng: 121.56552 },
-        { name: '信義分局五分埔派出所', kind: '派出所', lat: 25.04545, lng: 121.57348 },
-        { name: '松山分局三張犁派出所', kind: '派出所', lat: 25.03985, lng: 121.56185 }
+        { name: '7-ELEVEN 松山站門市', kind: '超商', lat: 25.04425, lng: 121.5642 },
+        { name: '全家 FamilyMart 松山八德店', kind: '超商', lat: 25.0451, lng: 121.5668 },
+        { name: '捷運松山站 4 號出口', kind: '捷運站', lat: 25.0493, lng: 121.5776 },
+        { name: '捷運永春站 5 號出口', kind: '捷運站', lat: 25.0408, lng: 121.5763 },
+        { name: '信義分局五分埔派出所', kind: '派出所', lat: 25.0429, lng: 121.5699 },
+        { name: '松山分局中崙派出所', kind: '派出所', lat: 25.0468, lng: 121.5528 }
       ];
 
       const els = {
@@ -626,12 +697,16 @@
         bufferSecLabel: document.getElementById('bufferSecLabel'),
         customAudioInput: document.getElementById('customAudioInput'),
         btnStartFakeCall: document.getElementById('btnStartFakeCall'),
-        btnQuickReply: document.getElementById('btnQuickReply'),
+        btnAdd5Sec: document.getElementById('btnAdd5Sec'),
+        btnNextLine: document.getElementById('btnNextLine'),
         btnEndFakeCall: document.getElementById('btnEndFakeCall'),
         callStateLabel: document.getElementById('callStateLabel'),
+        callCallerHeading: document.getElementById('callCallerHeading'),
         callMeta: document.getElementById('callMeta'),
         callCountdown: document.getElementById('callCountdown'),
         callDialogue: document.getElementById('callDialogue'),
+        callLineProgress: document.getElementById('callLineProgress'),
+        callDurationLabel: document.getElementById('callDurationLabel'),
         recStateLabel: document.getElementById('recStateLabel'),
         sosTargetSummary: document.getElementById('sosTargetSummary'),
         btnCallEmergency: document.getElementById('btnCallEmergency'),
@@ -660,24 +735,10 @@
         return new Date().toLocaleTimeString('zh-Hant', { hour12: false });
       }
 
-      function isHttpsSecureContext() {
+      function isSecureOrigin() {
         if (window.isSecureContext) return true;
-        const host = window.location && window.location.hostname;
-        return (
-          window.location.protocol === 'https:' ||
-          host === 'localhost' ||
-          host === '127.0.0.1'
-        );
-      }
-
-      function setStopTrackingButtonUI() {
-        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
-        els.btnToggleLocation.className = 'btn-danger';
-      }
-
-      function setStartTrackingButtonUI() {
-        els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
-        els.btnToggleLocation.className = 'btn-primary';
+        const h = window.location.hostname;
+        return window.location.protocol === 'https:' || h === 'localhost' || h === '127.0.0.1';
       }
 
       function updateEmergencyLinks() {
@@ -733,15 +794,12 @@
         };
       }
 
-      function getNearestByKind(placesWithDist) {
-        const nearestByKind = {};
-        ['超商', '捷運站', '派出所'].forEach(kind => {
-          const matches = placesWithDist.filter(p => p.kind === kind);
-          if (matches.length > 0) {
-            nearestByKind[kind] = matches[0];
-          }
-        });
-        return nearestByKind;
+      // 依目前位置計算最近的超商、捷運站與派出所
+      function findNearestByCategory(rankedAll) {
+        const nearestStore = rankedAll.find(s => s.kind === '超商');
+        const nearestStation = rankedAll.find(s => s.kind === '捷運站');
+        const nearestPolice = rankedAll.find(s => s.kind === '派出所');
+        return { nearestStore, nearestStation, nearestPolice };
       }
 
       function syncAllLocationUI() {
@@ -754,19 +812,17 @@
           .map(p => ({ ...p, dist: calcMeters(currentPos, p) }))
           .sort((a, b) => a.dist - b.dist);
 
-        const nearestByKind = getNearestByKind(ranked);
+        const { nearestStore, nearestStation, nearestPolice } = findNearestByCategory(ranked);
+        const highlightedIds = new Set(
+          [nearestStore, nearestStation, nearestPolice].filter(Boolean).map(x => x.name)
+        );
 
         els.spotList.innerHTML = ranked
-          .map((s, idx) => {
-            const isOverallNearest = idx === 0;
-            const isKindNearest = nearestByKind[s.kind] && nearestByKind[s.kind].name === s.name;
+          .map(s => {
+            const isCategoryNearest = highlightedIds.has(s.name);
             const mins = Math.max(1, Math.round(s.dist / 75));
             const navUrl = `https://www.google.com/maps/dir/?api=1&origin=${currentPos.lat},${currentPos.lng}&destination=${s.lat},${s.lng}&travelmode=walking`;
-            const tagPrefix = isOverallNearest
-              ? `⭐ 最近${s.kind}・`
-              : isKindNearest
-                ? `📍 最近${s.kind}・`
-                : '';
+            const tagPrefix = isCategoryNearest ? `★ 最近${s.kind}・` : '';
             return `
               <div class="spot-row">
                 <div>
@@ -800,13 +856,13 @@
         }
 
         els.placeMarkers.innerHTML = ranked
-          .map((s, idx) => {
+          .map(s => {
             const xy = projectToMap(s);
-            const isNearest = idx === 0;
-            const color = isNearest ? '#EA4335' : '#2563EB';
+            const isCategoryNearest = highlightedIds.has(s.name);
+            const color = isCategoryNearest ? '#EA4335' : '#2563EB';
             return `
-              <circle cx="${xy.x.toFixed(1)}" cy="${xy.y.toFixed(1)}" r="${isNearest ? 7 : 5.5}" fill="${color}" stroke="#FFFFFF" stroke-width="2" />
-              <text x="${xy.x.toFixed(1)}" y="${(xy.y - 10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">${isNearest ? '最近 ' : ''}${s.name.slice(0, 5)} ${s.dist}m</text>
+              <circle cx="${xy.x.toFixed(1)}" cy="${xy.y.toFixed(1)}" r="${isCategoryNearest ? 7 : 5.5}" fill="${color}" stroke="#FFFFFF" stroke-width="2" />
+              <text x="${xy.x.toFixed(1)}" y="${(xy.y - 10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">${isCategoryNearest ? '最近' : ''}${s.name.slice(0, 5)} ${s.dist}m</text>
             `;
           })
           .join('');
@@ -819,116 +875,129 @@
         }
       }
 
-      function applyLivePosition(pos) {
-        const firstFix = !hasReceivedLiveFix;
-        hasReceivedLiveFix = true;
-        isTrackingActive = true;
+      function resetToSongshanFallback(statusMsg, badgeText) {
+        currentPos = { ...SONGSHAN_HS };
+        trail = [[currentPos.lat, currentPos.lng]];
+        hasReceivedFirstFix = false;
+        els.gpsBadge.textContent = badgeText;
+        els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
+        els.btnToggleLocation.className = 'btn-primary';
+        els.gpsStatusDesc.textContent = statusMsg;
+        syncAllLocationUI();
+      }
 
+      function handleWatchSuccess(pos) {
         currentPos = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
           accuracy: pos.coords.accuracy || 20,
           source: `GPS 即時定位（精準度約 ${Math.round(pos.coords.accuracy || 20)}m）`
         };
-        trail.push([currentPos.lat, currentPos.lng]);
-
-        els.gpsBadge.textContent = '定位：即時追蹤中';
-        setStopTrackingButtonUI();
-        els.gpsStatusDesc.textContent = '已取得有效即時定位並持續追蹤，附近超商、捷運站與派出所已同步重新計算。';
-        syncAllLocationUI();
-
-        if (firstFix) {
-          showFeedback('已收到第一筆有效位置，目前為「即時追蹤中」。');
+        if (!hasReceivedFirstFix) {
+          hasReceivedFirstFix = true;
+          trail = [[currentPos.lat, currentPos.lng]];
+          showFeedback('已收到第一筆有效位置，開始即時追蹤並更新附近超商、捷運站與派出所。');
+        } else {
+          trail.push([currentPos.lat, currentPos.lng]);
         }
+        els.gpsBadge.textContent = '定位：即時追蹤中';
+        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+        els.btnToggleLocation.className = 'btn-danger';
+        els.gpsStatusDesc.textContent = '已收到有效定位並持續追蹤移動，附近超商、捷運站與派出所已同步更新。';
+        syncAllLocationUI();
       }
 
       function handleWatchError(err) {
-        const code = err && typeof err.code === 'number' ? err.code : 0;
-        const secureNote = isHttpsSecureContext()
-          ? ''
-          : '（提示：目前非 HTTPS 安全連線，部分瀏覽器可能限制定位權限）';
-
+        const code = err && typeof err.code === 'number' ? err.code : 2;
         if (code === 1) {
-          // 錯誤碼 1：定位權限被拒絕 -> 停止並清除追蹤，恢復按鈕狀態
+          // 權限遭拒時停止並清除追蹤，回到松山高中初始定位
+          isTrackingRequested = false;
           clearWatchOnly();
-          isTrackingActive = false;
-          hasReceivedLiveFix = false;
-          els.gpsBadge.textContent = '定位：定位權限被拒絕';
-          setStartTrackingButtonUI();
-          els.gpsStatusDesc.textContent = `定位權限被拒絕${secureNote}。已停止追蹤並維持台北市立松山高級中學初始定位。`;
-          showFeedback(`定位權限被拒絕${secureNote}`);
-        } else if (code === 2) {
-          // 錯誤碼 2：目前無法取得位置 -> 保留追蹤並讓按鈕顯示「關閉定位追蹤」
-          isTrackingActive = true;
-          els.gpsBadge.textContent = hasReceivedLiveFix ? '定位：即時追蹤中（訊號暫弱）' : '定位：目前無法取得位置';
-          setStopTrackingButtonUI();
-          els.gpsStatusDesc.textContent = `目前無法取得位置${secureNote}，已保留持續追蹤，請稍候或移動至訊號較佳處。`;
-          showFeedback(`目前無法取得位置${secureNote}`);
-        } else if (code === 3) {
-          // 錯誤碼 3：取得位置逾時 -> 保留追蹤並讓按鈕顯示「關閉定位追蹤」
-          isTrackingActive = true;
-          els.gpsBadge.textContent = hasReceivedLiveFix ? '定位：即時追蹤中（逾時重試中）' : '定位：取得位置逾時';
-          setStopTrackingButtonUI();
-          els.gpsStatusDesc.textContent = `取得位置逾時（30 秒）${secureNote}，已保留持續追蹤並持續等待下一次定位更新。`;
-          showFeedback(`取得位置逾時${secureNote}`);
-        } else {
-          isTrackingActive = true;
-          els.gpsBadge.textContent = '定位：定位發生錯誤';
-          setStopTrackingButtonUI();
-          els.gpsStatusDesc.textContent = `定位發生未知錯誤（代碼 ${code}）${secureNote}，已保留追蹤狀態。`;
-          showFeedback(`定位發生錯誤（代碼 ${code}）${secureNote}`);
+          resetToSongshanFallback(
+            '定位權限被拒絕，已停止並清除追蹤，目前顯示台北市立松山高級中學初始定位（25.043611°N, 121.565556°E）。',
+            '定位：權限被拒絕'
+          );
+          showFeedback('定位權限被拒絕，已停止追蹤。');
+          return;
+        }
+
+        if (code === 2) {
+          // GPS 暫時無法取得時保留追蹤，並讓按鈕顯示「關閉定位追蹤」
+          if (!hasReceivedFirstFix) {
+            els.gpsBadge.textContent = '定位：目前無法取得位置';
+          }
+          els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+          els.btnToggleLocation.className = 'btn-danger';
+          els.gpsStatusDesc.textContent = '目前無法取得位置（GPS 訊號暫時無法取得），已保留追蹤中，可按「關閉定位追蹤」結束。';
+          showFeedback('目前無法取得位置（已保留追蹤）。');
+          return;
+        }
+
+        if (code === 3) {
+          // 取得位置逾時時保留追蹤，並讓按鈕顯示「關閉定位追蹤」
+          if (!hasReceivedFirstFix) {
+            els.gpsBadge.textContent = '定位：取得位置逾時';
+          }
+          els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+          els.btnToggleLocation.className = 'btn-danger';
+          els.gpsStatusDesc.textContent = '取得位置逾時（已超過 30 秒），已保留追蹤中，可按「關閉定位追蹤」結束。';
+          showFeedback('取得位置逾時（已保留追蹤）。');
         }
       }
 
       function startWatchTracking() {
-        if (!isHttpsSecureContext()) {
-          showFeedback('提醒：目前非 HTTPS 安全連線，GPS 定位可能受限，建議於 HTTPS 環境開啟。');
+        const secure = isSecureOrigin();
+        if (!secure) {
+          showFeedback('提醒：目前非 HTTPS 安全連線，部分瀏覽器可能限制定位權限。');
         }
 
         if (!('geolocation' in navigator)) {
-          clearWatchOnly();
-          isTrackingActive = false;
-          hasReceivedLiveFix = false;
-          els.gpsBadge.textContent = '定位：不支援定位';
-          setStartTrackingButtonUI();
-          els.gpsStatusDesc.textContent = '此瀏覽器不支援 Geolocation，維持台北市立松山高級中學初始定位，可使用模擬移動測試。';
-          showFeedback('此瀏覽器不支援定位功能。');
+          isTrackingRequested = false;
+          resetToSongshanFallback(
+            '此瀏覽器不支援定位功能，已設定初始定位於台北市立松山高級中學（25.043611°N, 121.565556°E）。',
+            '定位：不支援'
+          );
+          showFeedback('此瀏覽器不支援定位，顯示松山高中初始定位。');
           return;
         }
 
         clearWatchOnly();
-        isTrackingActive = true;
-        hasReceivedLiveFix = false;
-        els.gpsBadge.textContent = '定位：等待第一筆位置';
-        setStopTrackingButtonUI();
-        els.gpsStatusDesc.textContent = isHttpsSecureContext()
-          ? '已啟動持續定位追蹤（逾時 30 秒），正在等待第一筆有效位置...'
-          : '已啟動持續定位追蹤（逾時 30 秒）；目前非 HTTPS 安全連線，若無法取得定位請改用 HTTPS 網址開啟。';
-        showFeedback('已呼叫 watchPosition 開始追蹤，收到第一筆有效位置後將顯示「即時追蹤中」。');
+        isTrackingRequested = true;
+        hasReceivedFirstFix = false;
+        els.gpsBadge.textContent = '定位：等待首筆位置';
+        els.btnToggleLocation.textContent = '🛑 關閉定位追蹤';
+        els.btnToggleLocation.className = 'btn-danger';
+        els.gpsStatusDesc.textContent = secure
+          ? '已啟動持續定位監聽（逾時 30 秒），收到第一筆有效位置後將顯示「即時追蹤中」...'
+          : '目前非 HTTPS 安全連線，已嘗試啟動定位監聽（逾時 30 秒），請確認瀏覽器定位設定...';
+        showFeedback('已呼叫 watchPosition 啟動定位監聽，等待第一筆有效位置。');
 
         watchId = navigator.geolocation.watchPosition(
-          pos => applyLivePosition(pos),
-          err => handleWatchError(err),
-          {
-            enableHighAccuracy: true,
-            timeout: 30000,
-            maximumAge: 2000
-          }
+          handleWatchSuccess,
+          handleWatchError,
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
         );
       }
 
       function stopWatchTracking() {
+        isTrackingRequested = false;
         clearWatchOnly();
-        isTrackingActive = false;
-        hasReceivedLiveFix = false;
-        els.gpsBadge.textContent = '定位：已關閉';
-        setStartTrackingButtonUI();
-        els.gpsStatusDesc.textContent = '已停止即時定位追蹤，保留目前座標與安全點資訊。';
-        showFeedback('已停止定位追蹤並恢復按鈕狀態。');
+        if (!hasReceivedFirstFix) {
+          resetToSongshanFallback(
+            '已停止定位追蹤，目前顯示台北市立松山高級中學初始定位（25.043611°N, 121.565556°E）。',
+            '定位：已關閉'
+          );
+        } else {
+          els.gpsBadge.textContent = '定位：已關閉';
+          els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
+          els.btnToggleLocation.className = 'btn-primary';
+          els.gpsStatusDesc.textContent = '已停止定位追蹤並清除監聽，保留最後取得的位置。';
+        }
+        showFeedback('已停止定位追蹤。');
       }
 
       els.btnToggleLocation.addEventListener('click', () => {
-        if (isTrackingActive || watchId !== null) {
+        if (isTrackingRequested || watchId !== null) {
           stopWatchTracking();
         } else {
           startWatchTracking();
@@ -948,7 +1017,7 @@
 
       els.btnStepMove.addEventListener('click', () => {
         stepSimulatedMove(-0.00022, -0.00028, '手動模擬移動');
-        showFeedback('已模擬前進一步，附近超商、捷運站與派出所距離已重新計算。');
+        showFeedback('已模擬前進一步，小地圖與附近超商、捷運站、派出所已更新。');
       });
 
       els.btnAutoMove.addEventListener('click', () => {
@@ -992,20 +1061,23 @@
         }
       });
 
-      // 假通話
-      els.bufferRange.addEventListener('input', () => {
-        els.bufferSecLabel.textContent = els.bufferRange.value;
-        showFeedback(`已將回答間隔緩衝調整為 ${els.bufferRange.value} 秒。`);
-      });
+      // 假通話功能（含增加 5 秒間隔時間、間隔結束自動跳下一句、選擇下一句對話、結束通話）
+      function formatDuration(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
 
-      els.customAudioInput.addEventListener('change', e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
-        customAudioUrl = URL.createObjectURL(file);
-        customAudioPlayer = new Audio(customAudioUrl);
-        showFeedback(`已載入自訂音檔：${file.name}`);
-      });
+      function clearCallTimers() {
+        if (stepTimer) {
+          clearInterval(stepTimer);
+          stepTimer = null;
+        }
+        if (callClockTimer) {
+          clearInterval(callClockTimer);
+          callClockTimer = null;
+        }
+      }
 
       function speakLine(text) {
         if (customAudioPlayer) {
@@ -1022,60 +1094,122 @@
         }
       }
 
-      function startBufferCountdown(lineText) {
-        if (bufferTimer) clearInterval(bufferTimer);
-        remainingBuffer = Number(els.bufferRange.value || 4);
-        els.callCountdown.textContent = `緩衝倒數：${remainingBuffer}s`;
-        els.callDialogue.textContent = `【${els.callerRole.value}】：${lineText}`;
+      function presentLineAt(index, pauseSeconds) {
+        currentLines = callScriptBank[els.callerRole.value] || callScriptBank['家人（媽媽）'];
+        currentLineIndex = ((index % currentLines.length) + currentLines.length) % currentLines.length;
+        const lineText = currentLines[currentLineIndex];
+
+        els.callCallerHeading.textContent = `📞 ${els.callerRole.value}（通話中）`;
+        els.callMeta.textContent = `緊急聯絡人：${prefs.contactName}`;
+        els.callDialogue.textContent = lineText;
+        els.callLineProgress.textContent = `對話進度：${currentLineIndex + 1} / ${currentLines.length}`;
+
+        remainingPauseSec = Math.max(1, Number(pauseSeconds || els.bufferRange.value || 5));
+        els.callCountdown.textContent = `停頓倒數：${remainingPauseSec}s`;
+
         speakLine(lineText);
 
-        bufferTimer = setInterval(() => {
-          remainingBuffer -= 1;
-          if (remainingBuffer <= 0) {
-            clearInterval(bufferTimer);
-            bufferTimer = null;
-            els.callCountdown.textContent = '緩衝完成・可應答';
+        if (stepTimer) {
+          clearInterval(stepTimer);
+          stepTimer = null;
+        }
+
+        stepTimer = setInterval(() => {
+          if (!callActive) return;
+          remainingPauseSec -= 1;
+          if (remainingPauseSec <= 0) {
+            presentLineAt(currentLineIndex + 1, els.bufferRange.value);
           } else {
-            els.callCountdown.textContent = `緩衝倒數：${remainingBuffer}s`;
+            els.callCountdown.textContent = `停頓倒數：${remainingPauseSec}s`;
           }
         }, 1000);
       }
 
-      els.btnStartFakeCall.addEventListener('click', () => {
-        callActive = true;
-        els.callStateLabel.textContent = '通話中';
-        els.callMeta.textContent = `來電對象：${els.callerRole.value}（聯絡人：${prefs.contactName}）`;
-        startBufferCountdown('喂？妳現在走到哪裡了？我一直看著妳的位置，慢慢走沒關係。');
-        showFeedback(`已開始與「${els.callerRole.value}」的模擬假通話。`);
+      els.bufferRange.addEventListener('input', () => {
+        els.bufferSecLabel.textContent = els.bufferRange.value;
+        showFeedback(`已將預設停頓間隔調整為 ${els.bufferRange.value} 秒。`);
       });
 
-      els.btnQuickReply.addEventListener('click', () => {
+      els.callerRole.addEventListener('change', () => {
+        currentLines = callScriptBank[els.callerRole.value] || callScriptBank['家人（媽媽）'];
+        if (callActive) {
+          presentLineAt(0, els.bufferRange.value);
+        }
+        showFeedback(`已切換來電角色為「${els.callerRole.value}」。`);
+      });
+
+      els.customAudioInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+        customAudioUrl = URL.createObjectURL(file);
+        customAudioPlayer = new Audio(customAudioUrl);
+        showFeedback(`已載入自訂音檔：${file.name}`);
+      });
+
+      els.btnStartFakeCall.addEventListener('click', () => {
+        clearCallTimers();
+        callActive = true;
+        callElapsedSec = 0;
+        els.callStateLabel.textContent = '通話中';
+        els.callDurationLabel.textContent = '通話時長：00:00';
+
+        callClockTimer = setInterval(() => {
+          if (!callActive) return;
+          callElapsedSec += 1;
+          els.callDurationLabel.textContent = `通話時長：${formatDuration(callElapsedSec)}`;
+        }, 1000);
+
+        presentLineAt(0, els.bufferRange.value);
+        showFeedback(`已啟動與「${els.callerRole.value}」的假通話介面。`);
+      });
+
+      els.btnAdd5Sec.addEventListener('click', () => {
+        if (!callActive) {
+          const nextVal = Math.min(60, Number(els.bufferRange.value || 5) + 5);
+          els.bufferRange.value = String(nextVal);
+          els.bufferSecLabel.textContent = String(nextVal);
+          showFeedback(`已將預設停頓間隔增加 5 秒（目前 ${nextVal} 秒）。`);
+          return;
+        }
+        remainingPauseSec += 5;
+        els.callCountdown.textContent = `停頓倒數：${remainingPauseSec}s`;
+        showFeedback(`已增加 5 秒停頓間隔，目前剩餘 ${remainingPauseSec} 秒跳下一句。`);
+      });
+
+      els.btnNextLine.addEventListener('click', () => {
         if (!callActive) {
           callActive = true;
+          callElapsedSec = 0;
           els.callStateLabel.textContent = '通話中';
-          els.callMeta.textContent = `來電對象：${els.callerRole.value}`;
+          callClockTimer = setInterval(() => {
+            if (!callActive) return;
+            callElapsedSec += 1;
+            els.callDurationLabel.textContent = `通話時長：${formatDuration(callElapsedSec)}`;
+          }, 1000);
+          presentLineAt(0, els.bufferRange.value);
+          showFeedback('已啟動假通話並顯示第一句對話。');
+          return;
         }
-        startBufferCountdown(`收到，我看到妳目前在 ${currentPos.lat.toFixed(4)}, ${currentPos.lng.toFixed(4)} 附近，我繼續陪妳講電話。`);
-        showFeedback('已觸發擬真應答與緩衝倒數。');
+        presentLineAt(currentLineIndex + 1, els.bufferRange.value);
+        showFeedback('已切換至下一句對話並重新計算停頓間隔。');
       });
 
       els.btnEndFakeCall.addEventListener('click', () => {
         callActive = false;
-        if (bufferTimer) {
-          clearInterval(bufferTimer);
-          bufferTimer = null;
-        }
+        clearCallTimers();
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (_) {}
         }
         els.callStateLabel.textContent = '已結束';
-        els.callMeta.textContent = '通話已掛斷';
-        els.callCountdown.textContent = '緩衝倒數：--';
-        els.callDialogue.textContent = '模擬假通話已結束。需要時可隨時重新發起。';
-        showFeedback('已結束模擬假通話。');
+        els.callCallerHeading.textContent = '通話已結束';
+        els.callMeta.textContent = '假通話已掛斷';
+        els.callCountdown.textContent = '停頓倒數：--';
+        els.callDialogue.textContent = '模擬假通話已結束。需要時可隨時按下「開始模擬來電」。';
+        showFeedback('已結束假通話。');
       });
 
-      // 緊急通訊事件與錄影存證
+      // 緊急存證
       function renderLogs() {
         els.evidenceList.innerHTML = evidenceLogs
           .map(item => {
