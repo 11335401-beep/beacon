@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>beacon 安心回家｜夜歸安全守護</title>
+  <link
+    id="leafletStylesheet"
+    rel="stylesheet"
+    href="./vendor/leaflet/leaflet.css"
+  />
   <style>
     :root {
       --beacon-blue: #6495B3;
@@ -205,6 +210,7 @@
     }
 
     .minimap-wrap {
+      position: relative;
       width: 100%;
       height: 240px;
       border-radius: 14px;
@@ -214,10 +220,41 @@
       background: #EBF4F9;
     }
 
+    #onlineMap {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    #onlineMap.is-visible {
+      display: block;
+    }
+
     svg.minimap {
       width: 100%;
       height: 100%;
       display: block;
+    }
+
+    svg.minimap.is-hidden {
+      display: none;
+    }
+
+    .map-mode-label {
+      position: absolute;
+      z-index: 500;
+      top: 8px;
+      left: 8px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
     }
 
     /* 一般來電全螢幕彈出畫面（接通鍵 / 掛掉鍵） */
@@ -606,7 +643,7 @@
         <span>即時定位權限與地圖</span>
         <span style="font-size: 12px; color: var(--muted);" id="updateTimeText">尚未更新</span>
       </div>
-      <p class="hint">開啟定位權限後將持續追蹤位置，並同步更新目前座標與 Google 地圖查看連結。</p>
+      <p class="hint">有網路時顯示即時街道地圖；離線時使用內建的區域示意圖。開啟定位後，地圖會同步顯示目前位置。</p>
 
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btnToggleLocation">📍 開啟定位權限並開始追蹤</button>
@@ -614,11 +651,12 @@
       </div>
 
       <div class="status-panel">
-        <div id="gpsStatusDesc">目前尚未啟動真實定位，初始定位設為台北市立松山高級中學（預設示範點）。</div>
-        <div class="coord-line" id="coordDisplay">座標：25.043611, 121.565556（台北市立松山高級中學）</div>
+        <div id="gpsStatusDesc">目前顯示離線參考位置；取得定位後會更新為你的目前位置。</div>
+        <div class="coord-line" id="coordDisplay">座標：25.043611, 121.565556（離線參考位置）</div>
       </div>
 
       <div class="minimap-wrap">
+        <div id="onlineMap" aria-label="即時街道地圖"></div>
         <svg class="minimap" id="minimap" viewBox="0 0 420 240" aria-label="即時位置小地圖">
           <defs>
             <pattern id="cityGrid" width="70" height="70" patternUnits="userSpaceOnUse">
@@ -649,6 +687,7 @@
           <rect x="174" y="83" width="72" height="19" rx="9" fill="#0F172A" />
           <text x="210" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">目前位置</text>
         </svg>
+        <div class="map-mode-label" id="mapModeLabel" role="status">離線示意地圖</div>
       </div>
 
       <div class="btn-row">
@@ -820,18 +859,28 @@
     </section>
   </div>
 
+  <script
+    src="./vendor/leaflet/leaflet.js"
+  ></script>
   <script>
     (function () {
-      // 初始定位設定為台北市立松山高級中學（25.043611°N, 121.565556°E）
       const DEFAULT_POS = {
         lat: 25.043611,
         lng: 121.565556,
         accuracy: 25,
-        source: '台北市立松山高級中學（預設示範點）'
+        source: '離線參考位置'
       };
 
       let currentPos = { ...DEFAULT_POS };
       let trail = [[currentPos.lat, currentPos.lng]];
+      let liveMap = null;
+      let liveTileLayer = null;
+      let livePositionMarker = null;
+      let liveAccuracyCircle = null;
+      let liveTrail = null;
+      let mapHasLoadedTile = false;
+      let mapFallbackTimer = null;
+      let leafletLoadInProgress = false;
       let watchId = null;
       let isTracking = false;
       let hasReceivedValidPosition = false;
@@ -912,6 +961,9 @@
         btnStepMove: document.getElementById('btnStepMove'),
         btnAutoMove: document.getElementById('btnAutoMove'),
         btnCopyLocation: document.getElementById('btnCopyLocation'),
+        onlineMap: document.getElementById('onlineMap'),
+        offlineMap: document.getElementById('minimap'),
+        mapModeLabel: document.getElementById('mapModeLabel'),
         roadGroup: document.getElementById('roadGroup'),
         trailLine: document.getElementById('trailLine'),
         incomingCallOverlay: document.getElementById('incomingCallOverlay'),
@@ -1031,6 +1083,130 @@
         };
       }
 
+      function showOfflineMap(message) {
+        els.onlineMap.classList.remove('is-visible');
+        els.offlineMap.classList.remove('is-hidden');
+        els.mapModeLabel.textContent = message || '離線示意地圖';
+      }
+
+      function showOnlineMap(message) {
+        els.offlineMap.classList.add('is-hidden');
+        els.onlineMap.classList.add('is-visible');
+        els.mapModeLabel.textContent = message || '線上街道地圖';
+        if (liveMap) liveMap.invalidateSize({ pan: false });
+      }
+
+      function loadLeafletAssets() {
+        if (!navigator.onLine || window.L || leafletLoadInProgress) return;
+        leafletLoadInProgress = true;
+
+        const stylesheet = document.getElementById('leafletStylesheet');
+        stylesheet.href = `./vendor/leaflet/leaflet.css?retry=${Date.now()}`;
+
+        const script = document.createElement('script');
+        script.src = './vendor/leaflet/leaflet.js';
+        script.onload = () => {
+          leafletLoadInProgress = false;
+          startOnlineMap();
+        };
+        script.onerror = () => {
+          leafletLoadInProgress = false;
+          showOfflineMap('線上地圖無法載入，使用離線示意圖');
+        };
+        document.head.appendChild(script);
+      }
+
+      function syncOnlineMapPosition() {
+        if (!liveMap || !window.L) return;
+
+        const latLng = [currentPos.lat, currentPos.lng];
+        if (!livePositionMarker) {
+          livePositionMarker = L.circleMarker(latLng, {
+            radius: 8,
+            color: '#FFFFFF',
+            weight: 3,
+            fillColor: '#1A73E8',
+            fillOpacity: 1
+          }).addTo(liveMap);
+          liveAccuracyCircle = L.circle(latLng, {
+            radius: 25,
+            color: '#1A73E8',
+            weight: 1,
+            fillColor: '#1A73E8',
+            fillOpacity: 0.14
+          }).addTo(liveMap);
+          liveTrail = L.polyline([], {
+            color: '#1A73E8',
+            weight: 4,
+            opacity: 0.8
+          }).addTo(liveMap);
+        }
+
+        livePositionMarker.setLatLng(latLng);
+        liveAccuracyCircle.setLatLng(latLng);
+        if (currentPos.source.startsWith('GPS')) {
+          liveAccuracyCircle.setRadius(currentPos.accuracy || 25);
+          liveAccuracyCircle.setStyle({ opacity: 0.75, fillOpacity: 0.14 });
+        } else {
+          liveAccuracyCircle.setStyle({ opacity: 0, fillOpacity: 0 });
+        }
+        liveTrail.setLatLngs(trail);
+        liveMap.setView(latLng, liveMap.getZoom() || 16, { animate: false });
+      }
+
+      function startOnlineMap() {
+        if (!navigator.onLine) {
+          showOfflineMap('離線示意地圖');
+          return;
+        }
+        if (!window.L) {
+          showOfflineMap('線上地圖載入中…');
+          loadLeafletAssets();
+          return;
+        }
+
+        if (!liveMap) {
+          liveMap = L.map(els.onlineMap, {
+            zoomControl: true,
+            attributionControl: true
+          }).setView([currentPos.lat, currentPos.lng], 16);
+
+          liveTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+          });
+          liveTileLayer.on('tileload', () => {
+            mapHasLoadedTile = true;
+            if (mapFallbackTimer) {
+              clearTimeout(mapFallbackTimer);
+              mapFallbackTimer = null;
+            }
+            showOnlineMap();
+          });
+          liveTileLayer.addTo(liveMap);
+        } else {
+          mapHasLoadedTile = false;
+          liveTileLayer.redraw();
+        }
+
+        showOnlineMap('正在載入線上地圖…');
+        syncOnlineMapPosition();
+        if (mapFallbackTimer) clearTimeout(mapFallbackTimer);
+        mapFallbackTimer = setTimeout(() => {
+          mapFallbackTimer = null;
+          if (!mapHasLoadedTile) {
+            showOfflineMap('線上地圖無法載入，使用離線示意圖');
+          }
+        }, 7000);
+      }
+
+      function registerOfflinePage() {
+        if (!('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {
+          showFeedback('無法啟用離線頁面快取；請在有網路時重新開啟網站。');
+        });
+      }
+
       function syncAllLocationUI() {
         els.coordDisplay.textContent = `座標：${currentPos.lat.toFixed(6)}, ${currentPos.lng.toFixed(6)}（${currentPos.source}）`;
         els.updateTimeText.textContent = `更新於 ${nowTimeStr()}`;
@@ -1048,6 +1224,7 @@
           return `${xy.x.toFixed(1)},${xy.y.toFixed(1)}`;
         });
         els.trailLine.setAttribute('points', pts.join(' '));
+        syncOnlineMapPosition();
       }
 
       // 收到 watchPosition 有效位置回呼
@@ -1099,7 +1276,7 @@
           els.gpsBadge.textContent = '定位：定位權限被拒絕';
           els.btnToggleLocation.textContent = '📍 開啟定位權限並開始追蹤';
           els.btnToggleLocation.className = 'btn-primary';
-          els.gpsStatusDesc.textContent = '定位權限被拒絕，已停止並清除追蹤。若需開啟請至瀏覽器設定允許定位權限；目前維持台北市立松山高級中學（預設示範點）。';
+          els.gpsStatusDesc.textContent = '定位權限被拒絕，已停止並清除追蹤。若需開啟請至瀏覽器設定允許定位權限；目前維持離線參考位置。';
           showFeedback('定位權限被拒絕，已停止定位追蹤。');
         } else if (code === 2) {
           // 錯誤碼 2：目前無法取得位置 -> 保留追蹤並讓按鈕顯示「關閉定位追蹤」
@@ -1872,12 +2049,16 @@
       const initConn = checkHttpsSecurity();
       if (!initConn.isHttps) {
         els.gpsStatusDesc.textContent = initConn.isSecureContext
-          ? '目前為本地測試連線，初始位置設為台北市立松山高級中學（預設示範點）；正式上線請使用 HTTPS 安全連線。'
-          : `⚠️ 目前網頁非 HTTPS 安全連線（${window.location.protocol}），瀏覽器可能會限制定位功能；初始位置設為台北市立松山高級中學。`;
+          ? '目前為本地測試連線，顯示離線參考位置；正式上線請使用 HTTPS 安全連線。'
+          : `⚠️ 目前網頁非 HTTPS 安全連線（${window.location.protocol}），瀏覽器可能會限制定位功能；目前顯示離線參考位置。`;
       }
 
       populateDialogueOptions();
       updateEmergencyLinks();
+      startOnlineMap();
+      window.addEventListener('online', startOnlineMap);
+      window.addEventListener('offline', () => showOfflineMap('離線示意地圖'));
+      registerOfflinePage();
       syncAllLocationUI();
       renderLogs();
     })();
